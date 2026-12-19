@@ -64,6 +64,13 @@ reads Locust's own CSV statistics, and stores them in the same tables with
 is fired as a custom `SSE` request event so it appears in Locust's percentile
 table too.
 
+**Status of the Locust path: not verified.** On Locust 2.46 the `chat/stream`
+request does not appear in Locust's statistics (only the login request does),
+and the token and cache counters stay at zero, so the samples are being dropped
+even after adding the explicit `response.success()` verdict. The Python harness
+is the verified engine for every number on this page. Finishing the Locust
+wiring is a Phase 5 item; no Locust numbers are reported here.
+
 ## The configuration measured here
 
 The box is one vCPU and 2 GB of RAM with no GPU, so the sweep is configured for
