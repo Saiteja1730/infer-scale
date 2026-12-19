@@ -29,6 +29,7 @@ from app.inference.active import ActiveRequestRegistry
 from app.inference.service import ChatService
 from app.observability.metrics import MetricsStore
 from app.providers.base import ChatProvider, ProviderModel
+from app.providers.vllm import VLLMProvider
 from app.providers.llamacpp import LlamaCppInProcessProvider, LlamaCppServerProvider
 from app.providers.ollama import OllamaProvider
 from app.providers.registry import ProviderRegistry
@@ -76,6 +77,25 @@ def build_providers(settings: Settings) -> list[ChatProvider]:
                     )
                 ],
                 timeout_seconds=settings.provider_timeout_seconds,
+            )
+        )
+    if settings.vllm_enabled:
+        providers.append(
+            VLLMProvider(
+                settings.vllm_base_url,
+                models=[
+                    ProviderModel(
+                        id=model,
+                        label=model,
+                        provider="vllm",
+                        description="Served by vLLM (not executed on the build machine)",
+                    )
+                    for model in settings.vllm_models
+                ],
+                timeout_seconds=settings.provider_timeout_seconds,
+                api_key=(
+                    settings.vllm_api_key.get_secret_value() if settings.vllm_api_key else None
+                ),
             )
         )
     providers.append(SimulationProvider())

@@ -6,6 +6,9 @@ import type {
   CacheInvalidateResult,
   CacheStats,
   ChatRequestPayload,
+  LabExperiment,
+  LabInternals,
+  LabOverview,
   Metrics,
   ModelInfo,
   Page,
@@ -139,6 +142,11 @@ export const api = {
       body: JSON.stringify(body),
     }),
   benchmarkOverview: () => request<BenchmarkOverview>('/api/v1/benchmarks/overview'),
+  labOverview: () => request<LabOverview>('/api/v1/lab/overview'),
+  labInternals: () => request<LabInternals>('/api/v1/lab/internals'),
+  labExperiment: (id: string) => request<LabExperiment>(`/api/v1/lab/experiments/${id}`),
+  deleteLabExperiment: (id: string) =>
+    request<void>(`/api/v1/lab/experiments/${id}`, { method: 'DELETE' }),
   benchmarkRun: (runId: string) => request<BenchmarkRun>(`/api/v1/benchmarks/runs/${runId}`),
   deleteBenchmarkRun: (runId: string) =>
     request<void>(`/api/v1/benchmarks/runs/${runId}`, { method: 'DELETE' }),

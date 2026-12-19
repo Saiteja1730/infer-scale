@@ -2,7 +2,9 @@
 
 **An LLM inference gateway you can run on a laptop, with no API key and no GPU.**
 
-Phase 3 of a larger build: a FastAPI gateway that authenticates a request, rate limits it, serves it from an exact or a semantic cache when it safely can, otherwise routes it to a provider, streams the answer token by token, and records what actually happened (tokens, time to first token, latency, cache outcome, and whether a real model ran). A React dashboard shows the same numbers.
+Phase 5 of a larger build: a FastAPI gateway that authenticates a request, rate limits it, serves it from an exact or a semantic cache when it safely can, otherwise routes it to a provider, streams the answer token by token, and records what actually happened (tokens, time to first token, latency, cache outcome, and whether a real model ran). A React dashboard shows the same numbers.
+
+![Laboratory](docs/screenshots/laboratory.png)
 
 ![Model Router](docs/screenshots/model-router.png)
 
@@ -38,16 +40,31 @@ Phase 3 of a larger build: a FastAPI gateway that authenticates a request, rate 
 | Bounded queue, priorities with aging, per-user fairness, token budget, expiry, cancellation | Done |
 | Model Router and Request Scheduler dashboard pages | Done |
 | Tests: 234 unit + integration tests, plus 20 harness tests, real Redis/Qdrant/model in the infra suite | Done, all passing |
-| Benchmark harness: config-driven Python + Locust sweeps, warm-up, safety limits, JSON/CSV export | Done |
+| Benchmark harness: config-driven Python sweeps, warm-up, safety limits, JSON/CSV export | Done |
 | Benchmark Laboratory page: throughput, latency percentiles, queueing, cache on/off, run configuration | Done |
 | Measured results at concurrency 1-100 on this box, cache off versus cache on | Done, see [docs/benchmarks.md](docs/benchmarks.md) |
-| Phase 5 vLLM / quantization lab | Not started |
-| Phase 5 vLLM / quantization lab | Not started |
+| Quantization laboratory: Q4_K_M / Q8_0 / F16 measured on CPU (size, memory, TTFT, TPOT, perplexity, accuracy) | Done, see [docs/quantization.md](docs/quantization.md) |
+| Optimization laboratory: prefix caching, KV cache quantization, speculative decoding, continuous batching, prefill chunking, context overflow, cancellation | Done, see [docs/inference-optimization.md](docs/inference-optimization.md) |
+| Inference-internals catalogue: implemented / delegated / documented, served by the API and rendered in the UI | Done, see [docs/inference-internals.md](docs/inference-internals.md) |
+| Laboratory dashboard page on stored results, with measured / unavailable status per variant | Done |
+| vLLM provider adapter and Kaggle/Colab GPU notebooks | Written, **not executed** here (no GPU), see [docs/vllm-gpu-path.md](docs/vllm-gpu-path.md) |
 | Phase 6 evaluation, Grafana, extended security | Not started |
 
 The dashboard shows the not-yet-built sections greyed out with their phase label, so nobody mistakes a roadmap item for a feature.
 
 ---
+
+## The laboratory in one paragraph
+
+Phase 5 measures what the inference stack actually does on this machine, not what the documentation says it should.
+Three precisions of one checkpoint (Q4_K_M, Q8_0, F16) are compared on file size, resident memory, time to first
+token, time per output token, throughput, perplexity and a fixed accuracy set; then each optimization llama.cpp really
+supports is switched on and measured. The results are stored through the gateway's own API and rendered on the
+Laboratory page, with `measured`, `estimated`, `unavailable`, `not supported` and `not implemented` kept distinct so
+a missing number can never be read as a zero. Headline: prefix caching cut median time to first token from 7032 ms to
+286 ms, Q4_K_M cost 0.21 perplexity against F16 while running 1.8x faster, and speculative decoding made generation
+20% slower on a single core despite 50% draft acceptance. Full numbers in
+[docs/quantization.md](docs/quantization.md) and [docs/inference-optimization.md](docs/inference-optimization.md).
 
 ## Caching in one paragraph
 

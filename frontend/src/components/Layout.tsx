@@ -21,6 +21,7 @@ const NAV = [
   { to: '/router', label: 'Model Router', icon: IconCpu, end: false },
   { to: '/scheduler', label: 'Request Scheduler', icon: IconGauge, end: false },
   { to: '/benchmarks', label: 'Benchmark Lab', icon: IconLayers, end: false },
+  { to: '/laboratory', label: 'Laboratory', icon: IconCpu, end: false },
 ]
 
 const UPCOMING = [{ label: 'Evaluation', phase: 'Phase 6', icon: IconShield }]
@@ -46,6 +47,10 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   '/benchmarks': {
     title: 'Benchmark Laboratory',
     subtitle: 'Real concurrency sweeps: throughput, latency, queueing and the cache, measured',
+  },
+  '/laboratory': {
+    title: 'Quantization and Optimization Laboratory',
+    subtitle: 'What each precision and each inference optimization actually did on this machine',
   },
 }
 
@@ -154,7 +159,7 @@ export function Layout() {
             <IconExternal className="h-3.5 w-3.5" /> API documentation
           </a>
           <div className="flex items-center justify-between text-[11px] text-slate-500">
-            <span>Phase 2 · caching</span>
+            <span>Phase 5 · quantization lab</span>
           </div>
           <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-ink-850 px-2.5 py-2">
             <div className="min-w-0">

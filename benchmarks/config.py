@@ -78,7 +78,6 @@ class BenchmarkConfig:
     prompts: list[str] = field(default_factory=list)
     output_dir: str = "benchmarks/results"
     ingest: bool = True
-    locust: dict[str, Any] = field(default_factory=dict)
 
     def scenario(self, name: str) -> ScenarioSettings:
         for item in self.scenarios:
@@ -217,7 +216,6 @@ def load_config(path: str | Path) -> BenchmarkConfig:
         prompts=[p.strip() for p in prompts],
         output_dir=str(raw.get("output_dir", "benchmarks/results")),
         ingest=bool(raw.get("ingest", True)),
-        locust=raw.get("locust") or {},
     )
     validate(config)
     return config

@@ -52,24 +52,26 @@ The runner (`python -m benchmarks.runner`) then, for each concurrency level in
 Safety limits live in the same config: per-request timeout, a wall-clock cap per
 level, an error-rate abort, and a total request budget the sweep cannot exceed.
 
-Locust is the second engine:
+### The Locust path was removed in Phase 5
 
-```bash
-python -m benchmarks.locust_runner --config benchmarks/config/sweep.json --scenario cache_off
-```
+Phase 4 shipped a Locust file and a config-driven runner alongside the Python
+harness, with a note that the Locust path was not verified: on Locust 2.46 the
+`chat/stream` request never appeared in Locust's statistics (only the login
+request did) and the token and cache counters stayed at zero.
 
-It runs `benchmarks/locustfile.py` headless at each configured user count,
-reads Locust's own CSV statistics, and stores them in the same tables with
-`harness: "locust"`. Locust reports response time, RPS and errors itself; TTFT
-is fired as a custom `SSE` request event so it appears in Locust's percentile
-table too.
+Phase 5 closed that gap by removing it. Keeping a second engine that produces
+empty runs invites someone to quote a Locust number that does not exist, and a
+half-working harness is worse than one verified harness. `benchmarks/locustfile.py`
+and `benchmarks/locust_runner.py` are gone, `locust` is no longer a benchmark
+dependency, and the schema keeps the `"locust"` literal only so a row stored by
+the old path still validates.
 
-**Status of the Locust path: not verified.** On Locust 2.46 the `chat/stream`
-request does not appear in Locust's statistics (only the login request does),
-and the token and cache counters stay at zero, so the samples are being dropped
-even after adding the explicit `response.success()` verdict. The Python harness
-is the verified engine for every number on this page. Finishing the Locust
-wiring is a Phase 5 item; no Locust numbers are reported here.
+**Every number in this repository comes from the Python harness
+(`benchmarks/runner.py`).** It is the supported engine: config-driven, warm-up
+before each level, per-request timeouts, error-rate abort, JSON/CSV export, and
+a skipped row with a reason for a level the hardware cannot run. If a Locust
+engine is wanted later, it has to be written against Locust's current event API
+and verified against a known result before it stores anything.
 
 ## The configuration measured here
 

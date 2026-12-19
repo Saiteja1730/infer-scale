@@ -67,3 +67,15 @@ measure-latency:
 
 train-latency:
 	python ml/training/train_latency_predictor.py
+
+# --- Phase 5: laboratory ---------------------------------------------------
+# Requires a llama.cpp build: set LAB_LLAMA_BIN to the directory holding
+# llama-server and llama-perplexity.
+lab:  ## run every laboratory experiment (quantization + optimizations)
+	PYTHONPATH=. python3 -m lab.run --experiment all
+
+lab-publish:  ## run the laboratory and store the results in a running gateway
+	PYTHONPATH=. python3 -m lab.run --experiment all --publish --gateway $${GATEWAY:-http://127.0.0.1:8000}
+
+docs-internals:  ## regenerate docs/inference-internals.md from the catalogue
+	PYTHONPATH=. python3 lab/render_docs.py

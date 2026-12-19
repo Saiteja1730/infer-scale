@@ -10,8 +10,6 @@ Two engines, one result store.
 | `client.py` | Streaming client that times TTFT/TPOT/end-to-end from outside |
 | `metrics.py` | Percentiles, level summaries, CSV writer |
 | `environment.py` | Hardware, software, model fingerprint, gateway settings |
-| `locustfile.py` | Locust user: same prompts, TTFT as a custom event |
-| `locust_runner.py` | Runs Locust per level from the same config and stores the results |
 | `summarize.py` | Renders a stored run as Markdown tables for the docs |
 | `tests/` | Harness tests (percentiles, summaries, config, SSE parsing) |
 
@@ -23,7 +21,6 @@ benchmarks/run_sweep.sh cache_on       # gateway with CACHE_ENABLED=true, same p
 benchmarks/run_sweep.sh stop
 
 # Locust cross-check at a few levels
-python -m benchmarks.locust_runner --config benchmarks/config/sweep.json --scenario cache_off
 ```
 
 The runner needs the gateway reachable at `gateway.base_url` in the config and

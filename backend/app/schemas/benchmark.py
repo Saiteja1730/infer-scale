@@ -56,6 +56,8 @@ class BenchmarkRunIn(BaseModel):
     external_id: str = Field(min_length=1, max_length=120)
     label: str = Field(min_length=1, max_length=200)
     scenario: str = Field(min_length=1, max_length=40)
+    # "locust" is retained so a row stored by the removed Locust path still
+    # validates; new runs come from the Python harness.
     harness: Literal["python-async", "locust", "manual"] = "python-async"
     status: Literal["completed", "partial", "failed"] = "completed"
     started_at: datetime

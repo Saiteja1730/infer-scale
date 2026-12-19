@@ -89,6 +89,19 @@ class Settings(BaseSettings):
     llamacpp_threads: int = 0  # 0 = let llama.cpp pick
     llamacpp_gpu_layers: int = 0  # >0 only meaningful with a CUDA/Metal build
     llamacpp_seed: int = -1
+    # Send llama-server's cache_prompt flag explicitly when set. None leaves the
+    # server default alone; true/false makes the gateway's behaviour explicit.
+    llamacpp_cache_prompt: bool | None = None
+
+    # --- vLLM (Phase 5, GPU path) ----------------------------------------
+    # Written and tested only against the OpenAI-compatible contract; not run on
+    # the build machine, which has no GPU.
+    vllm_enabled: bool = False
+    vllm_base_url: str = "http://localhost:8000"
+    vllm_api_key: SecretStr | None = None
+    vllm_models: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["Qwen/Qwen2.5-0.5B-Instruct"]
+    )
 
     # --- caching (Phase 2) ----------------------------------------------
     # A cached answer is only served when the reuse guards agree, so these
@@ -158,7 +171,7 @@ class Settings(BaseSettings):
     default_temperature: float = 0.7
     default_top_p: float = 0.95
 
-    @field_validator("cors_origins", "provider_chain", "ollama_models", mode="before")
+    @field_validator("cors_origins", "provider_chain", "ollama_models", "vllm_models", mode="before")
     @classmethod
     def _split_csv(cls, value: object) -> object:
         """Allow `A,B` in .env as well as a JSON array."""

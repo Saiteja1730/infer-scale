@@ -581,3 +581,69 @@ export interface BenchmarkOverview {
   latest_by_scenario: Record<string, string>
   scenarios: string[]
 }
+
+// --- Phase 5: laboratory -------------------------------------------------
+export type LabTrialStatus =
+  | 'measured'
+  | 'estimated'
+  | 'unavailable'
+  | 'not_supported'
+  | 'not_implemented'
+
+export interface LabTrial {
+  id: string
+  position: number
+  name: string
+  variant: string
+  status: LabTrialStatus
+  status_reason: string | null
+  metrics: Record<string, number | string | boolean | null>
+  config: Record<string, unknown>
+  evidence: Record<string, unknown>
+}
+
+export interface LabExperimentSummary {
+  id: string
+  external_id: string
+  experiment: string
+  title: string
+  status: string
+  backend: string | null
+  started_at: string | null
+  created_at: string
+  trial_count: number
+  measured_count: number
+  unavailable_count: number
+}
+
+export interface LabExperiment extends LabExperimentSummary {
+  question: string | null
+  finished_at: string | null
+  config: Record<string, unknown>
+  environment: Record<string, unknown>
+  findings: string[]
+  notes: string | null
+  trials: LabTrial[]
+}
+
+export interface LabOverview {
+  experiments: LabExperimentSummary[]
+  latest_by_key: Record<string, string>
+  keys: string[]
+}
+
+export interface LabMechanism {
+  key: string
+  name: string
+  status: 'implemented' | 'delegated' | 'documented' | 'not_supported'
+  summary: string
+  inferscale: string
+  evidence: string
+  limits: string
+}
+
+export interface LabInternals {
+  mechanisms: LabMechanism[]
+  counts: Record<string, number>
+  status_labels: Record<string, string>
+}

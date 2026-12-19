@@ -27,7 +27,6 @@ PACKAGES = [
     "torch",
     "llama-cpp-python",
     "httpx",
-    "locust",
 ]
 
 
