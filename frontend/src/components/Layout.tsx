@@ -22,9 +22,10 @@ const NAV = [
   { to: '/scheduler', label: 'Request Scheduler', icon: IconGauge, end: false },
   { to: '/benchmarks', label: 'Benchmark Lab', icon: IconLayers, end: false },
   { to: '/laboratory', label: 'Laboratory', icon: IconCpu, end: false },
+  { to: '/evaluation', label: 'Evaluation', icon: IconShield, end: false },
 ]
 
-const UPCOMING = [{ label: 'Evaluation', phase: 'Phase 6', icon: IconShield }]
+const UPCOMING: { label: string; phase: string; icon: typeof IconShield }[] = []
 
 const TITLES: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Overview', subtitle: 'Gateway health, throughput and recent requests' },
@@ -51,6 +52,10 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   '/laboratory': {
     title: 'Quantization and Optimization Laboratory',
     subtitle: 'What each precision and each inference optimization actually did on this machine',
+  },
+  '/evaluation': {
+    title: 'Response Quality Evaluation',
+    subtitle: 'Rule-scored answers across configurations, against latency and memory',
   },
 }
 

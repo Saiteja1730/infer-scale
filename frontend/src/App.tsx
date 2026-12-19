@@ -3,6 +3,7 @@ import { Layout } from './components/Layout'
 import { AuthProvider, useAuth } from './lib/auth'
 import { Benchmarks } from './pages/Benchmarks'
 import { CacheAnalytics } from './pages/CacheAnalytics'
+import { Evaluation } from './pages/Evaluation'
 import { Laboratory } from './pages/Laboratory'
 import { Login } from './pages/Login'
 import { ModelRouter } from './pages/ModelRouter'
@@ -43,6 +44,7 @@ export default function App() {
             <Route path="/scheduler" element={<Scheduler />} />
             <Route path="/benchmarks" element={<Benchmarks />} />
             <Route path="/laboratory" element={<Laboratory />} />
+            <Route path="/evaluation" element={<Evaluation />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

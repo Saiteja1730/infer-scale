@@ -1,0 +1,158 @@
+{
+  "external_id": "quality-v1-q4_k_m-20261219T221830Z",
+  "label": "Quality v1 on 1 configuration(s)",
+  "suite": "quality_v1",
+  "dataset_digest": "4b82dc18474d1cd2081a6cab6ce97b6c1e1e0fbf396ddd51affdd8d5f06d0743",
+  "status": "completed",
+  "started_at": null,
+  "finished_at": "2026-12-19T22:18:30.764317+00:00",
+  "config": {
+    "dataset": "quality_v1.jsonl",
+    "items": 3,
+    "categories": [
+      "factual",
+      "reasoning",
+      "coding",
+      "math",
+      "json",
+      "grounded"
+    ],
+    "generation": {
+      "temperature": 0.0,
+      "seed": 0,
+      "ctx": 1024,
+      "threads": 1,
+      "max_tokens_cap": 192,
+      "timeout_seconds": 300.0,
+      "cache_prompt": false,
+      "system_prompt": null
+    },
+    "scoring": {
+      "correctness": "rule-based checks per item (contains/regex/numeric/json/grounded)",
+      "exact_match": "normalized string equality, reported separately",
+      "semantic_similarity": "all-MiniLM-L6-v2 cosine, reported but never used as a verdict",
+      "json_schema": "harness validator: type, required, properties, items, enum, min/maxItems"
+    },
+    "configurations": [
+      "q4_k_m"
+    ]
+  },
+  "environment": {
+    "captured_at": "2026-12-19T22:18:30.773217+00:00",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "cpu_count": 1,
+    "memory_total_mb": 1993,
+    "gpu": "none: the harness does not detect a CUDA device on this machine",
+    "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llama_cpp": "unknown",
+    "backend": "llama.cpp llama-server, OpenAI-compatible /v1/chat/completions"
+  },
+  "summary": {
+    "comparison": [
+      {
+        "config_key": "q4_k_m",
+        "quantization": "Q4_K_M",
+        "accuracy": 1.0,
+        "correct": 3,
+        "items": 3,
+        "mean_semantic_similarity": null,
+        "latency_p50_ms": 584.7,
+        "ttft_p50_ms": 492.9,
+        "tokens_per_second_mean": 3.252,
+        "peak_rss_mb": 498.2,
+        "model_size_bytes": 397808192,
+        "seconds_per_correct_answer": 0.585
+      }
+    ],
+    "categories": [
+      "factual",
+      "reasoning",
+      "coding",
+      "math",
+      "json",
+      "grounded"
+    ],
+    "item_count": 3,
+    "dataset_digest": "4b82dc18474d1cd2081a6cab6ce97b6c1e1e0fbf396ddd51affdd8d5f06d0743"
+  },
+  "findings": [
+    "Highest accuracy: Q4_K_M at 1.000 (3/3 items), median latency 584.7 ms.",
+    "Q4_K_M: strongest category factual (1.00), weakest factual (1.00)."
+  ],
+  "notes": "Measured on the build machine (one vCPU, no GPU) with llama.cpp. Serving cost is not reported: there is no cloud spend on local hardware, and inventing a per-token price would be fiction.",
+  "results": [
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-01",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of France? Answer with the city name only.",
+      "expected": "Paris",
+      "answer": "Paris",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": null,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-02",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of Japan? Answer with the city name only.",
+      "expected": "Tokyo",
+      "answer": "Tokyo",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": null,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-03",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Which planet in our solar system is the largest? Answer with the planet name.",
+      "expected": "Jupiter",
+      "answer": "Jupiter.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": null,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    }
+  ]
+}

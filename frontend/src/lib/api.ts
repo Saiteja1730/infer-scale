@@ -1,5 +1,7 @@
 import type {
   BenchmarkOverview,
+  EvaluationOverview,
+  EvaluationRun,
   BenchmarkRun,
   CacheConfig,
   CacheEntryPage,
@@ -143,6 +145,13 @@ export const api = {
     }),
   benchmarkOverview: () => request<BenchmarkOverview>('/api/v1/benchmarks/overview'),
   labOverview: () => request<LabOverview>('/api/v1/lab/overview'),
+  evaluationOverview: () => request<EvaluationOverview>('/api/v1/evaluation/overview'),
+  evaluationRun: (id: string, configKey?: string) =>
+    request<EvaluationRun>(
+      `/api/v1/evaluation/runs/${id}${configKey ? `?config_key=${encodeURIComponent(configKey)}` : ''}`,
+    ),
+  deleteEvaluationRun: (id: string) =>
+    request<void>(`/api/v1/evaluation/runs/${id}`, { method: 'DELETE' }),
   labInternals: () => request<LabInternals>('/api/v1/lab/internals'),
   labExperiment: (id: string) => request<LabExperiment>(`/api/v1/lab/experiments/${id}`),
   deleteLabExperiment: (id: string) =>

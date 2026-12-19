@@ -647,3 +647,84 @@ export interface LabInternals {
   counts: Record<string, number>
   status_labels: Record<string, string>
 }
+
+// --- Phase 6: evaluation ------------------------------------------------
+
+export interface EvaluationCheck {
+  name: string
+  passed: boolean
+  detail: string | null
+}
+
+export interface EvaluationResult {
+  id: string
+  position: number
+  config_key: string
+  model: string | null
+  quantization: string | null
+  item_id: string
+  category: string
+  difficulty: string | null
+  prompt: string
+  expected: string | null
+  answer: string | null
+  correct: boolean | null
+  score: number | null
+  exact_match: boolean | null
+  json_valid: boolean | null
+  grounded: boolean | null
+  semantic_similarity: number | null
+  checks: EvaluationCheck[]
+  ttft_ms: number | null
+  latency_ms: number | null
+  completion_tokens: number | null
+  tokens_per_second: number | null
+  error: string | null
+}
+
+export interface EvaluationSummaryRow {
+  config_key: string
+  quantization: string | null
+  accuracy: number | null
+  correct: number | null
+  items: number | null
+  mean_semantic_similarity: number | null
+  latency_p50_ms: number | null
+  ttft_p50_ms: number | null
+  tokens_per_second_mean: number | null
+  peak_rss_mb: number | null
+  model_size_bytes: number | null
+  seconds_per_correct_answer: number | null
+}
+
+export interface EvaluationRunSummary {
+  id: string
+  external_id: string
+  label: string
+  suite: string
+  status: string
+  started_at: string | null
+  finished_at: string | null
+  created_at: string
+  result_count: number
+  summary: {
+    comparison?: EvaluationSummaryRow[]
+    categories?: string[]
+    item_count?: number
+    dataset_digest?: string
+  }
+}
+
+export interface EvaluationRun extends EvaluationRunSummary {
+  dataset_digest: string | null
+  config: Record<string, unknown>
+  environment: Record<string, unknown>
+  findings: string[]
+  notes: string | null
+  results: EvaluationResult[]
+}
+
+export interface EvaluationOverview {
+  runs: EvaluationRunSummary[]
+  latest_by_suite: Record<string, EvaluationRunSummary>
+}
