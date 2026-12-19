@@ -1,0 +1,45 @@
+{
+  "description": "Fixed measurement prompts. The same eight prompts are sent to every variant so the comparison varies one thing (precision, cache type, slot count) and not the workload. `max_tokens` is fixed by the experiment config, not per prompt.",
+  "prompts": [
+    {
+      "id": "short-arithmetic",
+      "category": "short",
+      "prompt": "What is 17 times 23? Answer with the number only."
+    },
+    {
+      "id": "short-definition",
+      "category": "short",
+      "prompt": "In one sentence, what does a KV cache store in a transformer?"
+    },
+    {
+      "id": "short-rewrite",
+      "category": "short",
+      "prompt": "Rewrite this sentence in the active voice: 'The benchmark was run by the team.'"
+    },
+    {
+      "id": "medium-explain",
+      "category": "medium",
+      "prompt": "Explain the difference between prompt processing and token-by-token decoding in an LLM inference server. Be specific about what is compute bound and what is memory-bandwidth bound."
+    },
+    {
+      "id": "medium-code",
+      "category": "medium",
+      "prompt": "Write a Python function called `chunked` that takes a list and a chunk size and yields consecutive sublists of that size. Include a docstring and handle a size of zero by raising ValueError."
+    },
+    {
+      "id": "medium-compare",
+      "category": "medium",
+      "prompt": "Compare multi-head attention with grouped-query attention. Cover what is shared, what is not, and how each affects the size of the KV cache."
+    },
+    {
+      "id": "long-plan",
+      "category": "long",
+      "prompt": "You are designing an inference service for a small team that runs one quantized model on CPU hardware and expects bursty traffic. Describe, in numbered steps, how you would set concurrency limits, queueing, request timeouts and cache invalidation, and explain the failure mode you are protecting against at each step."
+    },
+    {
+      "id": "long-summarise",
+      "category": "long",
+      "prompt": "Summarise the trade-offs of quantizing model weights to 4 bits instead of 8 or 16 bits. Cover memory, throughput, numerical quality, and the cases where the quality loss is most likely to show up, and finish with a short recommendation for a CPU-only deployment."
+    }
+  ]
+}

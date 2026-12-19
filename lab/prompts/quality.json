@@ -1,0 +1,30 @@
+{
+  "description": "Fixed quality set for the quantization comparison. Every prompt has one checkable answer; scoring is a normalized containment match against `expected` (lower-case, whitespace and punctuation normalized). Greedy decoding, same seed, same max_tokens for every variant, so a difference is a difference in the weights' precision and not in sampling.",
+  "scoring": "normalized containment: the expected string must appear in the normalized completion",
+  "prompts": [
+    {"id": "q01", "prompt": "What is 2 + 2? Answer with the number only.", "expected": "4"},
+    {"id": "q02", "prompt": "What is 12 * 12? Answer with the number only.", "expected": "144"},
+    {"id": "q03", "prompt": "What is 100 - 37? Answer with the number only.", "expected": "63"},
+    {"id": "q04", "prompt": "What is 81 / 9? Answer with the number only.", "expected": "9"},
+    {"id": "q05", "prompt": "What is the capital of France? Answer with one word.", "expected": "paris"},
+    {"id": "q06", "prompt": "What is the capital of Japan? Answer with one word.", "expected": "tokyo"},
+    {"id": "q07", "prompt": "Which planet is closest to the Sun? Answer with one word.", "expected": "mercury"},
+    {"id": "q08", "prompt": "How many days are in a week? Answer with the number only.", "expected": "7"},
+    {"id": "q09", "prompt": "How many sides does a hexagon have? Answer with the number only.", "expected": "6"},
+    {"id": "q10", "prompt": "What is the chemical symbol for water? Answer with the formula only.", "expected": "h2o"},
+    {"id": "q11", "prompt": "What is the largest ocean on Earth? Answer with one word.", "expected": "pacific"},
+    {"id": "q12", "prompt": "In which year did the Second World War end? Answer with the year only.", "expected": "1945"},
+    {"id": "q13", "prompt": "What does HTTP stand for? Answer with the full expansion.", "expected": "hypertext transfer protocol"},
+    {"id": "q14", "prompt": "What does CPU stand for? Answer with the full expansion.", "expected": "central processing unit"},
+    {"id": "q15", "prompt": "What is the opposite of 'expand'? Answer with one word.", "expected": "contract"},
+    {"id": "q16", "prompt": "Is 17 a prime number? Answer yes or no.", "expected": "yes"},
+    {"id": "q17", "prompt": "Is 21 a prime number? Answer yes or no.", "expected": "no"},
+    {"id": "q18", "prompt": "Write the number one hundred and five in digits. Answer with the digits only.", "expected": "105"},
+    {"id": "q19", "prompt": "Sort these three numbers from smallest to largest: 9, 3, 7. Answer with the numbers separated by commas.", "expected": "3, 7, 9"},
+    {"id": "q20", "prompt": "If a train travels 60 kilometres in one hour, how many kilometres does it travel in three hours? Answer with the number only.", "expected": "180"},
+    {"id": "q21", "prompt": "What is the next number in the sequence 2, 4, 8, 16? Answer with the number only.", "expected": "32"},
+    {"id": "q22", "prompt": "Name the author of 'Pride and Prejudice'. Answer with the name only.", "expected": "austen"},
+    {"id": "q23", "prompt": "What is the boiling point of water at sea level in degrees Celsius? Answer with the number only.", "expected": "100"},
+    {"id": "q24", "prompt": "Which data structure follows last in, first out? Answer with one word.", "expected": "stack"}
+  ]
+}
