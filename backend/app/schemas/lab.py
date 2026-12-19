@@ -44,7 +44,7 @@ class LabExperimentIn(BaseModel):
     environment: dict[str, Any] = Field(default_factory=dict)
     findings: list[str] = Field(default_factory=list)
     notes: str | None = Field(default=None, max_length=4000)
-    trials: list[LabTrialIn] = Field(default_factory=list)
+    trials: list[LabTrialIn] = Field(default_factory=list, max_length=120)
 
 
 class LabTrialOut(LabTrialIn):

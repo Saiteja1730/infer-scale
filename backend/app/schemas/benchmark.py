@@ -66,7 +66,9 @@ class BenchmarkRunIn(BaseModel):
     environment: dict[str, Any] = Field(default_factory=dict)
     summary: dict[str, Any] = Field(default_factory=dict)
     notes: str | None = None
-    measurements: list[BenchmarkMeasurementIn] = Field(default_factory=list)
+    #: Bounded here as well as in the route: an unbounded list would let one
+    #: request build an arbitrarily large object before the route runs.
+    measurements: list[BenchmarkMeasurementIn] = Field(default_factory=list, max_length=120)
 
 
 class BenchmarkMeasurementOut(BenchmarkMeasurementIn):

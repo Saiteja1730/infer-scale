@@ -2,10 +2,15 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.deps import Container, get_container
+from app.api.deps import Container, get_container, get_current_user
 from app.schemas.provider import ModelOut, ProviderHealthOut, ProviderOut
 
-router = APIRouter(tags=["providers"])
+# Provider and model inventory is account data, not public data: it names the
+# models a deployment runs and how healthy each backend is. Requiring a token
+# here closes the one place in the Phase 1-5 API that answered anonymously.
+router = APIRouter(
+    tags=["providers"], dependencies=[Depends(get_current_user)]
+)
 
 
 @router.get("/models", response_model=list[ModelOut], summary="Models available right now")

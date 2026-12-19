@@ -365,3 +365,143 @@ class LabTrial(Base):
     experiment: Mapped[LabExperiment] = relationship(back_populates="trials")
 
     __table_args__ = (Index("ix_lab_trials_experiment", "experiment_id", "position"),)
+
+
+class ApiKey(Base):
+    """A bearer key for programmatic access.
+
+    Only a SHA-256 digest of the key is stored, plus a short visible prefix so
+    a person can recognise their own key in a list. `scopes` is a JSON list of
+    permission names; an empty list means the default read/write API scope. A
+    revoked key keeps its row so the audit trail still resolves, and
+    `last_used_at` is written at most once a minute to avoid a database write
+    per request.
+    """
+
+    __tablename__ = "api_keys"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("key"))
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    prefix: Mapped[str] = mapped_column(String(16), nullable=False)
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
+    scopes: Mapped[list[str]] = mapped_column(JSON, default=list)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+    last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+
+    user: Mapped[User] = relationship()
+
+    __table_args__ = (Index("ix_api_keys_user_created", "user_id", "created_at"),)
+
+
+class AuditLog(Base):
+    """Security-relevant events, in the order they happened.
+
+    Authentication, key lifecycle, admin actions and destructive operations are
+    recorded here whether they succeeded or failed. The log is append-only in
+    the application: nothing in the codebase updates or deletes a row. It holds
+    no passwords, tokens or key material: `detail` is metadata about the event.
+    """
+
+    __tablename__ = "audit_log"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("aud"))
+    user_id: Mapped[str | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), index=True
+    )
+    action: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    outcome: Mapped[str] = mapped_column(String(20), default="success", nullable=False)
+    target_type: Mapped[str | None] = mapped_column(String(40))
+    target_id: Mapped[str | None] = mapped_column(String(64))
+    ip_address: Mapped[str | None] = mapped_column(String(64))
+    user_agent: Mapped[str | None] = mapped_column(String(200))
+    request_id: Mapped[str | None] = mapped_column(String(64), index=True)
+    detail: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow, index=True)
+
+
+class EvaluationRun(Base):
+    """One quality evaluation across one or more model configurations.
+
+    The harness measures outside the gateway and posts the result here. A run
+    keeps the dataset digest, the generation settings and the environment, so a
+    score can always be traced back to the exact conditions that produced it.
+    ``summary`` holds per-configuration aggregates; the per-item rows are in
+    EvaluationResult and are what the dashboard drills into.
+    """
+
+    __tablename__ = "evaluation_runs"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("eval"))
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    external_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    label: Mapped[str] = mapped_column(String(200), nullable=False)
+    suite: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    dataset_digest: Mapped[str | None] = mapped_column(String(64))
+    status: Mapped[str] = mapped_column(String(20), default="completed", nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    config: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    environment: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    summary: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    findings: Mapped[list[str]] = mapped_column(JSON, default=list)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+    results: Mapped[list[EvaluationResult]] = relationship(
+        back_populates="run", cascade="all, delete-orphan", order_by="EvaluationResult.position"
+    )
+
+    __table_args__ = (
+        Index("ix_evaluation_runs_user_created", "user_id", "created_at"),
+        Index("ix_evaluation_runs_user_external", "user_id", "external_id", unique=True),
+    )
+
+
+class EvaluationResult(Base):
+    """One question answered by one configuration.
+
+    Every scored field is nullable, because "the model returned no answer" is
+    not a wrong answer and must not be counted as a zero score. ``checks`` holds
+    the per-check verdicts so a disagreement can be read back item by item.
+    """
+
+    __tablename__ = "evaluation_results"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("eres"))
+    run_id: Mapped[str] = mapped_column(
+        ForeignKey("evaluation_runs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    config_key: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    model: Mapped[str | None] = mapped_column(String(160))
+    quantization: Mapped[str | None] = mapped_column(String(20))
+    item_id: Mapped[str] = mapped_column(String(80), nullable=False)
+    category: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    difficulty: Mapped[str | None] = mapped_column(String(20))
+    prompt: Mapped[str] = mapped_column(Text, nullable=False)
+    expected: Mapped[str | None] = mapped_column(Text)
+    answer: Mapped[str | None] = mapped_column(Text)
+    correct: Mapped[bool | None] = mapped_column(Boolean)
+    score: Mapped[float | None] = mapped_column(Float)
+    exact_match: Mapped[bool | None] = mapped_column(Boolean)
+    json_valid: Mapped[bool | None] = mapped_column(Boolean)
+    grounded: Mapped[bool | None] = mapped_column(Boolean)
+    semantic_similarity: Mapped[float | None] = mapped_column(Float)
+    checks: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list)
+    ttft_ms: Mapped[float | None] = mapped_column(Float)
+    latency_ms: Mapped[float | None] = mapped_column(Float)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer)
+    tokens_per_second: Mapped[float | None] = mapped_column(Float)
+    error: Mapped[str | None] = mapped_column(String(400))
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+    run: Mapped[EvaluationRun] = relationship(back_populates="results")
+
+    __table_args__ = (Index("ix_evaluation_results_run", "run_id", "config_key", "position"),)

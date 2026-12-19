@@ -164,6 +164,46 @@ class Settings(BaseSettings):
     # A waiting request gains one priority level per this many seconds.
     scheduler_priority_aging_seconds: float = 20.0
 
+    # --- observability (Phase 6) -----------------------------------------
+    # /metrics is scraped by Prometheus. A token is optional in development and
+    # required in production unless the operator explicitly makes it public.
+    metrics_token: SecretStr | None = None
+    metrics_public: bool = True
+    trace_buffer_size: int = 500
+
+    # --- security (Phase 6) ----------------------------------------------
+    #: Bearer API keys are accepted alongside JWTs on the API. Keys are stored
+    #: as SHA-256 digests and shown once.
+    api_keys_enabled: bool = True
+    api_key_rate_limit_requests: int = 60
+    api_key_rate_limit_window_seconds: int = 60
+    #: First account with this email is promoted to admin at startup. Without
+    #: it there is no way to reach the admin endpoints at all.
+    bootstrap_admin_email: str | None = None
+    #: Requests larger than this are refused before the body is parsed.
+    max_request_bytes: int = 1_048_576
+    security_headers_enabled: bool = True
+    audit_log_enabled: bool = True
+    #: JWT issuer claim, verified when set. Empty leaves the claim out.
+    jwt_issuer: str = ""
+    #: Minimum SECRET_KEY length accepted in production.
+    min_secret_key_length: int = 32
+
+    # --- ingestion bounds (Phase 6) ---------------------------------------
+    # A run is stored only if it fits these bounds, so one authenticated caller
+    # cannot fill the database with a single request. The harness's own levels
+    # (6 concurrency points) are far below them.
+    benchmark_max_measurements: int = 120
+    benchmark_max_concurrency: int = 10_000
+    lab_max_trials: int = 120
+
+    # --- evaluation (Phase 6) --------------------------------------------
+    #: Bounds on an evaluation result set accepted by the API, so one request
+    #: cannot exhaust the database or the process.
+    eval_max_items: int = 500
+    eval_max_configs: int = 12
+    eval_max_answer_chars: int = 8000
+
     # --- generation limits ----------------------------------------------
     default_model: str = "qwen2.5:0.5b"
     max_input_tokens: int = 4096
@@ -219,8 +259,19 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _check_production_secret(self) -> Settings:
-        if self.environment == "production" and self.secret_key is None:
-            raise ValueError("SECRET_KEY must be set when ENVIRONMENT=production")
+        if self.environment == "production":
+            if self.secret_key is None:
+                raise ValueError("SECRET_KEY must be set when ENVIRONMENT=production")
+            if len(self.secret_key.get_secret_value()) < self.min_secret_key_length:
+                raise ValueError(
+                    f"SECRET_KEY must be at least {self.min_secret_key_length} characters "
+                    "in production"
+                )
+            if self.metrics_public and self.metrics_token is None:
+                raise ValueError(
+                    "Set METRICS_TOKEN or METRICS_PUBLIC=false in production: the "
+                    "Prometheus endpoint exposes per-model traffic without authentication"
+                )
         return self
 
     @property

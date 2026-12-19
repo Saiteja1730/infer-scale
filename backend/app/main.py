@@ -13,6 +13,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
+from sqlalchemy import select
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 
@@ -21,9 +22,18 @@ from app.api.v1.router import api_router
 from app.cache.embedding import build_embedder
 from app.cache.layer import build_cache_layer
 from app.core.config import Settings, get_settings
+from app.core.audit import AuditLogger
 from app.core.errors import register_exception_handlers
 from app.core.logging import get_logger, setup_logging
-from app.core.middleware import RequestContextMiddleware
+from app.core.middleware import (
+    BodySizeLimitMiddleware,
+    RequestContextMiddleware,
+    SecurityHeadersMiddleware,
+)
+from app.observability.tracing import trace_store
+from app.core.errors import ServiceUnavailableError, UnauthorizedError
+from app.core.security import constant_time_equals
+from app.database.models import User
 from app.database.session import Database
 from app.inference.active import ActiveRequestRegistry
 from app.inference.service import ChatService
@@ -41,6 +51,27 @@ from app.routing.router import ModelRouter
 from app.scheduling.scheduler import RequestScheduler
 
 log = get_logger("app.main")
+
+
+async def promote_bootstrap_admin(database: Database, settings: Settings) -> None:
+    """Promote the account named by BOOTSTRAP_ADMIN_EMAIL, once.
+
+    Registration never assigns an admin role, so without this there would be no
+    way to reach the admin endpoints on a fresh deployment. It is idempotent and
+    does nothing when the setting is empty or the account does not exist yet.
+    """
+    email = (settings.bootstrap_admin_email or "").strip().lower()
+    if not email:
+        return
+    async with database.session_factory() as session:
+        user = await session.scalar(select(User).where(User.email == email))
+        if user is None:
+            log.warning("bootstrap_admin_account_missing", extra={"email": email})
+            return
+        if user.role != "admin":
+            user.role = "admin"
+            await session.commit()
+            log.info("bootstrap_admin_promoted", extra={"email": email})
 
 
 def build_providers(settings: Settings) -> list[ChatProvider]:
@@ -187,6 +218,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             router=model_router,
             scheduler=scheduler,
         )
+        trace_store.capacity = max(1, settings.trace_buffer_size)
+        audit = AuditLogger(database, enabled=settings.audit_log_enabled)
+        await promote_bootstrap_admin(database, settings)
         app.state.container = Container(
             settings=settings,
             database=database,
@@ -199,6 +233,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             redis_connected=redis_client is not None,
             router=model_router,
             scheduler=scheduler,
+            traces=trace_store,
+            audit=audit,
         )
         log.info(
             "startup_complete",
@@ -255,6 +291,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
 
+    if settings.security_headers_enabled:
+        app.add_middleware(SecurityHeadersMiddleware)
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.max_request_bytes)
     app.add_middleware(RequestContextMiddleware)
     app.add_middleware(
         CORSMiddleware,
@@ -328,12 +367,31 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/metrics", tags=["meta"], summary="Prometheus exposition")
     async def prometheus_metrics(request: Request) -> PlainTextResponse:
         container: Container = request.app.state.container
+        settings = container.settings
+        if settings.metrics_token is not None:
+            presented = request.headers.get("authorization", "")
+            token = (
+                presented[7:]
+                if presented.lower().startswith("bearer ")
+                else request.query_params.get("token", "")
+            )
+            if not constant_time_equals(token, settings.metrics_token.get_secret_value()):
+                raise UnauthorizedError("Metrics require a bearer token")
+        elif not settings.metrics_public:
+            raise ServiceUnavailableError("The metrics endpoint is disabled")
+
+        # Provider health is refreshed at most once per health TTL by the
+        # registry's own cache, so a scrape cannot become a health-check storm.
+        for health in await container.providers.health_all():
+            container.metrics.set_provider_health(health.provider, health.is_usable)
+
         body = container.metrics.prometheus()
         if container.cache is not None:
             body += container.cache.prometheus(await container.cache.stats_snapshot())
         if container.scheduler is not None:
             snapshot = container.scheduler.snapshot()
             counters = snapshot["counters"]
+            container.metrics.set_queue_depth(int(snapshot["queue_depth"]))
             body += (
                 "# HELP inferscale_scheduler_active In-flight requests holding an inference slot\n"
                 "# TYPE inferscale_scheduler_active gauge\n"
@@ -350,6 +408,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "# HELP inferscale_scheduler_expired_total Queued requests that timed out\n"
                 "# TYPE inferscale_scheduler_expired_total counter\n"
                 f"inferscale_scheduler_expired_total {counters['expired']}\n"
+                "# HELP inferscale_build_info Build metadata, always 1.\n"
+                "# TYPE inferscale_build_info gauge\n"
+                f'inferscale_build_info{{version="{settings.app_version}",'
+                f'environment="{settings.environment}"}} 1\n'
             )
         return PlainTextResponse(body, media_type="text/plain; version=0.0.4")
 

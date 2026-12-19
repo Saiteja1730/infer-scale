@@ -35,6 +35,7 @@ from app.database.session import Database
 from app.inference.active import ActiveRequest, ActiveRequestRegistry
 from app.inference.tokens import estimate_messages_tokens, estimate_tokens
 from app.observability.metrics import MetricsStore
+from app.observability.tracing import TraceStore, trace_store
 from app.providers.base import GenerationParams, Usage
 from app.providers.registry import Candidate, ProviderRegistry
 from app.routing.models import architecture_for
@@ -91,6 +92,7 @@ class ChatService:
         cache: CacheLayer | None = None,
         router: ModelRouter | None = None,
         scheduler: RequestScheduler | None = None,
+        traces: TraceStore | None = None,
     ) -> None:
         self.settings = settings
         self.providers = providers
@@ -100,6 +102,7 @@ class ChatService:
         self.cache = cache
         self.router = router
         self.scheduler = scheduler
+        self.traces = traces if traces is not None else trace_store
 
     # ------------------------------------------------------------------
     # preparation
@@ -504,24 +507,55 @@ class ChatService:
             seed=payload.seed,
         )
         candidates = await self.providers.candidates(payload.provider, payload.model)
-        routing = await self._route(
-            payload=payload,
-            messages=messages,
-            prompt_tokens=prompt_tokens_estimate,
-            output_tokens=max_tokens,
-            candidates=candidates,
-        )
+        with self.traces.span(request_id, "routing") as span:
+            routing = await self._route(
+                payload=payload,
+                messages=messages,
+                prompt_tokens=prompt_tokens_estimate,
+                output_tokens=max_tokens,
+                candidates=candidates,
+            )
+            span.attributes.update(
+                {
+                    "enabled": routing is not None,
+                    "tier": routing.target_tier if routing is not None else None,
+                    "pinned": routing.pinned if routing is not None else None,
+                    "complexity": (
+                        routing.complexity.label if routing is not None else None
+                    ),
+                }
+            )
+        if routing is not None:
+            self.metrics.record_routing(
+                tier=routing.target_tier,
+                reason="pinned" if routing.pinned else routing.complexity.label,
+            )
         if routing is not None and not routing.pinned:
             candidates = self._reorder_candidates(candidates, routing)
         primary = candidates[0]
 
-        lookup = await self._cache_lookup(
-            user=user,
-            payload=payload,
-            messages=messages,
-            params=params,
-            prompt_tokens=prompt_tokens_estimate,
-            model=primary.model,
+        with self.traces.span(request_id, "cache_lookup") as span:
+            lookup = await self._cache_lookup(
+                user=user,
+                payload=payload,
+                messages=messages,
+                params=params,
+                prompt_tokens=prompt_tokens_estimate,
+                model=primary.model,
+            )
+            span.attributes.update(
+                {
+                    "hit": bool(lookup.hit) if lookup is not None else None,
+                    "kind": lookup.kind if lookup is not None else None,
+                    "bypass_reason": (
+                        lookup.bypass_reason if lookup is not None else None
+                    ),
+                }
+            )
+        self.metrics.record_cache_event(
+            "hit"
+            if lookup is not None and lookup.hit
+            else ("bypass" if lookup is not None and lookup.bypass_reason else "miss")
         )
         if lookup is not None and lookup.hit and lookup.entry is not None:
             async for item in self._stream_cache_hit(
@@ -537,16 +571,26 @@ class ChatService:
             return
         cache_info = lookup.to_dict() if lookup is not None else None
 
-        ticket = await self._admit(
-            routing,
-            request_id=request_id,
-            user=user,
-            payload=payload,
-            prompt_tokens=prompt_tokens_estimate,
-            output_tokens=max_tokens,
-            candidates=candidates,
-            holder=holder,
-        )
+        with self.traces.span(request_id, "admission") as span:
+            ticket = await self._admit(
+                routing,
+                request_id=request_id,
+                user=user,
+                payload=payload,
+                prompt_tokens=prompt_tokens_estimate,
+                output_tokens=max_tokens,
+                candidates=candidates,
+                holder=holder,
+            )
+            span.attributes.update(
+                {
+                    "decision": ticket.decision if ticket is not None else "unmanaged",
+                    "queue_wait_ms": (
+                        round(ticket.queued_ms, 1) if ticket is not None and ticket.queued_ms else 0
+                    ),
+                    "priority": ticket.priority if ticket is not None else None,
+                }
+            )
         if ticket is not None and ticket.queued_ms:
             yield (
                 "scheduled",
@@ -768,6 +812,22 @@ class ChatService:
                 ttft_ms=ttft_ms,
                 prompt_tokens=usage.prompt_tokens,
                 completion_tokens=usage.completion_tokens,
+                error_code=errored.code if errored is not None else None,
+            )
+            self.traces.record(
+                request_id,
+                "provider_stream",
+                elapsed_ms or 0.0,
+                provider=current.provider.name,
+                model=current.model,
+                ttft_ms=ttft_ms,
+                completion_tokens=usage.completion_tokens,
+                status=status,
+            )
+            self.traces.finish(
+                request_id,
+                status="error" if status == "error" else "completed",
+                user_id=user.id,
             )
             log.info(
                 "generation_finished",
@@ -1175,24 +1235,55 @@ class ChatService:
             seed=payload.seed,
         )
         candidates = await self.providers.candidates(payload.provider, payload.model)
-        routing = await self._route(
-            payload=payload,
-            messages=messages,
-            prompt_tokens=prompt_tokens_estimate,
-            output_tokens=max_tokens,
-            candidates=candidates,
-        )
+        with self.traces.span(request_id, "routing") as span:
+            routing = await self._route(
+                payload=payload,
+                messages=messages,
+                prompt_tokens=prompt_tokens_estimate,
+                output_tokens=max_tokens,
+                candidates=candidates,
+            )
+            span.attributes.update(
+                {
+                    "enabled": routing is not None,
+                    "tier": routing.target_tier if routing is not None else None,
+                    "pinned": routing.pinned if routing is not None else None,
+                    "complexity": (
+                        routing.complexity.label if routing is not None else None
+                    ),
+                }
+            )
+        if routing is not None:
+            self.metrics.record_routing(
+                tier=routing.target_tier,
+                reason="pinned" if routing.pinned else routing.complexity.label,
+            )
         if routing is not None and not routing.pinned:
             candidates = self._reorder_candidates(candidates, routing)
         primary = candidates[0]
 
-        lookup = await self._cache_lookup(
-            user=user,
-            payload=payload,
-            messages=messages,
-            params=params,
-            prompt_tokens=prompt_tokens_estimate,
-            model=primary.model,
+        with self.traces.span(request_id, "cache_lookup") as span:
+            lookup = await self._cache_lookup(
+                user=user,
+                payload=payload,
+                messages=messages,
+                params=params,
+                prompt_tokens=prompt_tokens_estimate,
+                model=primary.model,
+            )
+            span.attributes.update(
+                {
+                    "hit": bool(lookup.hit) if lookup is not None else None,
+                    "kind": lookup.kind if lookup is not None else None,
+                    "bypass_reason": (
+                        lookup.bypass_reason if lookup is not None else None
+                    ),
+                }
+            )
+        self.metrics.record_cache_event(
+            "hit"
+            if lookup is not None and lookup.hit
+            else ("bypass" if lookup is not None and lookup.bypass_reason else "miss")
         )
         if lookup is not None and lookup.hit and lookup.entry is not None:
             return await self._complete_cache_hit(
@@ -1204,16 +1295,26 @@ class ChatService:
                 prompt_tokens_estimate=prompt_tokens_estimate,
             )
 
-        ticket = await self._admit(
-            routing,
-            request_id=request_id,
-            user=user,
-            payload=payload,
-            prompt_tokens=prompt_tokens_estimate,
-            output_tokens=max_tokens,
-            candidates=candidates,
-            holder=holder,
-        )
+        with self.traces.span(request_id, "admission") as span:
+            ticket = await self._admit(
+                routing,
+                request_id=request_id,
+                user=user,
+                payload=payload,
+                prompt_tokens=prompt_tokens_estimate,
+                output_tokens=max_tokens,
+                candidates=candidates,
+                holder=holder,
+            )
+            span.attributes.update(
+                {
+                    "decision": ticket.decision if ticket is not None else "unmanaged",
+                    "queue_wait_ms": (
+                        round(ticket.queued_ms, 1) if ticket is not None and ticket.queued_ms else 0
+                    ),
+                    "priority": ticket.priority if ticket is not None else None,
+                }
+            )
 
         async with self.db.session_factory() as session:
             conversation = await self._conversation(session, user, payload)
@@ -1372,6 +1473,22 @@ class ChatService:
                 ttft_ms=ttft_ms,
                 prompt_tokens=usage.prompt_tokens,
                 completion_tokens=usage.completion_tokens,
+                error_code=None,
+            )
+            self.traces.record(
+                request_id,
+                "provider_stream",
+                elapsed_ms or 0.0,
+                provider=current.provider.name,
+                model=current.model,
+                ttft_ms=ttft_ms,
+                completion_tokens=usage.completion_tokens,
+                status=status,
+            )
+            self.traces.finish(
+                request_id,
+                status="error" if status == "error" else "completed",
+                user_id=user.id,
             )
             return ChatResponse(
                 id=request_id,
