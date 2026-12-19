@@ -1,0 +1,5 @@
+# Optional: run a quantized GGUF model in-process on CPU (no Ollama needed).
+# Prebuilt CPU wheels:
+#   pip install -r requirements-llamacpp.txt \
+#     --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
+llama-cpp-python>=0.3,<0.4

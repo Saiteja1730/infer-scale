@@ -1,0 +1,8 @@
+96c50dc Drop the 7 MB random-forest artifact from version control
+4526f34 Phase 3: docs, screenshots, README and Makefile targets
+f4148b8 Phase 3: dashboard pages, latency model retrained on 126 measurements, API tests
+5e95abc Phase 3: unit tests for features, KV estimate, admission and scheduling
+113d2f6 Phase 3: model router, latency predictor and resource-aware admission control
+571931c Phase 3: query features, complexity rubric, dataset and trained classifier
+bb09a84 InferScale Phase 2: exact and semantic caching
+b96737c InferScale Phase 1: inference gateway, streaming, providers and dashboard

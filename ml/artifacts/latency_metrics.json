@@ -1,0 +1,110 @@
+{
+  "trained_at": "2026-12-19T20:28:01.314091+00:00",
+  "dataset": {
+    "csv": "ml/benchmarks/data/latency_measurements.csv",
+    "rows": 126,
+    "train": 76,
+    "validation": 24,
+    "test": 26,
+    "source": "measured on this machine: real generation, wall-clock timing",
+    "grid": "prompt classes short/medium/long, output budgets 32/64/128, concurrency 1-3"
+  },
+  "selected": {
+    "model": "gradient_boosting",
+    "by": "validation MAE"
+  },
+  "comparison": {
+    "ridge": {
+      "validation": {
+        "mae": 2006.69,
+        "rmse": 2283.45,
+        "r2": 0.5269,
+        "mape_percent": 30.83,
+        "n": 24
+      },
+      "test": {
+        "mae": 1765.1,
+        "rmse": 2114.74,
+        "r2": 0.8082,
+        "mape_percent": 21.38,
+        "n": 26
+      },
+      "ttft_test": {
+        "mae": 2234.11,
+        "rmse": 2622.62,
+        "r2": -0.1007,
+        "mape_percent": 961.42,
+        "n": 26
+      }
+    },
+    "random_forest": {
+      "validation": {
+        "mae": 1318.68,
+        "rmse": 1992.12,
+        "r2": 0.6399,
+        "mape_percent": 23.76,
+        "n": 24
+      },
+      "test": {
+        "mae": 1184.27,
+        "rmse": 1546.13,
+        "r2": 0.8975,
+        "mape_percent": 14.5,
+        "n": 26
+      },
+      "ttft_test": {
+        "mae": 1467.98,
+        "rmse": 2225.86,
+        "r2": 0.2071,
+        "mape_percent": 543.46,
+        "n": 26
+      }
+    },
+    "gradient_boosting": {
+      "validation": {
+        "mae": 1217.01,
+        "rmse": 2013.11,
+        "r2": 0.6323,
+        "mape_percent": 21.53,
+        "n": 24
+      },
+      "test": {
+        "mae": 852.74,
+        "rmse": 1266.04,
+        "r2": 0.9313,
+        "mape_percent": 8.7,
+        "n": 26
+      },
+      "ttft_test": {
+        "mae": 1101.12,
+        "rmse": 2007.81,
+        "r2": 0.3549,
+        "mape_percent": 385.31,
+        "n": 26
+      }
+    }
+  },
+  "test": {
+    "mae": 852.74,
+    "rmse": 1266.04,
+    "r2": 0.9313,
+    "mape_percent": 8.7,
+    "n": 26
+  },
+  "ttft_test": {
+    "mae": 1101.12,
+    "rmse": 2007.81,
+    "r2": 0.3549,
+    "mape_percent": 385.31,
+    "n": 26
+  },
+  "heuristic_baseline": {
+    "mae": 3799.62,
+    "rmse": 4567.41,
+    "r2": 0.1053,
+    "mape_percent": 36.29,
+    "n": 26
+  },
+  "improvement_over_heuristic_percent": 77.6,
+  "caveat": "Measured on one machine with one model. The model is a fit to this box's behaviour and will not transfer to other hardware without re-measuring."
+}

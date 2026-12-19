@@ -1,0 +1,60 @@
+{
+  "name": "inferscale-cpu-baseline",
+  "description": "Concurrency sweep against the local CPU model, cache off versus cache on. Fixed prompt set so the only thing that changes between levels is concurrency.",
+  "gateway": {
+    "base_url": "http://127.0.0.1:8000",
+    "email": "bench@example.com",
+    "password": "benchmark-pass-123",
+    "full_name": "Benchmark Harness",
+    "pid_file": "/home/sandbox/gateway.pid",
+    "sample_interval_seconds": 1.0
+  },
+  "load": {
+    "levels": [1, 5, 10, 25, 50, 100],
+    "requests_per_level": 0,
+    "requests_per_level_multiplier": 2,
+    "min_requests_per_level": 16,
+    "warmup_requests": 2,
+    "max_tokens": 48,
+    "temperature": 0.0,
+    "cooldown_seconds": 3.0
+  },
+  "safety": {
+    "request_timeout_seconds": 300,
+    "max_wall_seconds_per_level": 900,
+    "abort_on_error_rate": 0.9,
+    "max_total_requests": 1200
+  },
+  "scenarios": [
+    {
+      "name": "cache_off",
+      "description": "Gateway started with CACHE_ENABLED=false. Every request is a real generation.",
+      "cache_enabled": false,
+      "prompt_strategy": "cycle"
+    },
+    {
+      "name": "cache_on",
+      "description": "Gateway started with CACHE_ENABLED=true and the same eight prompts, so repeated asks are exact hits.",
+      "cache_enabled": true,
+      "prompt_strategy": "cycle"
+    }
+  ],
+  "prompts": [
+    "Explain why a reverse proxy buffers responses and what that does to server-sent events.",
+    "What is the difference between a token and a word in a language model?",
+    "Describe how a fixed-window rate limiter behaves at a window boundary.",
+    "Why does a quantized model use less memory than its full-precision version?",
+    "Explain what a vector index does when it searches for nearest neighbours.",
+    "What problem does an idempotency key solve in an HTTP API?",
+    "Describe the trade-off between batch size and latency in model serving.",
+    "Why is a database index faster for a lookup but slower for a write?"
+  ],
+  "locust": {
+    "levels": [1, 5, 10],
+    "run_time_seconds": 45,
+    "spawn_rate": 100,
+    "note": "Locust shares the single vCPU with the gateway, so it is used as a cross-check, not as the primary sweep."
+  },
+  "output_dir": "benchmarks/results",
+  "ingest": true
+}

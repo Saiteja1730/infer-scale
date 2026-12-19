@@ -1,0 +1,116 @@
+# InferScale Phase 1 stack.
+#
+#   docker compose up --build            # gateway + dashboard + Redis + Postgres + Qdrant
+#   docker compose --profile ollama up   # ...and a local Ollama for real CPU inference
+#
+# Qdrant backs the semantic cache (Phase 2): one collection, cosine, HNSW.
+name: inferscale
+
+x-backend-env: &backend-env
+  ENVIRONMENT: development
+  LOG_JSON: "true"
+  SECRET_KEY: ${SECRET_KEY:-dev-only-secret-change-before-sharing}
+  DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-inferscale}:${POSTGRES_PASSWORD:-inferscale}@postgres:5432/${POSTGRES_DB:-inferscale}
+  REDIS_URL: redis://redis:6379/0
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://ollama:11434}
+  DEFAULT_PROVIDER: ${DEFAULT_PROVIDER:-ollama}
+  PROVIDER_CHAIN: ollama,llamacpp,simulation
+  ALLOW_SIMULATION_FALLBACK: "true"
+  MAX_OUTPUT_TOKENS: "512"
+  RATE_LIMIT_REQUESTS: "60"
+  RATE_LIMIT_STREAM_REQUESTS: "20"
+  CORS_ORIGINS: http://localhost:8080,http://localhost:5173
+  # Phase 2 caching. Qdrant is the semantic store; Redis is the exact store.
+  CACHE_ENABLED: "true"
+  EXACT_CACHE_TTL_SECONDS: "3600"
+  SEMANTIC_CACHE_TTL_SECONDS: "3600"
+  SEMANTIC_CACHE_THRESHOLD: "0.92"
+  CACHE_VECTOR_BACKEND: qdrant
+  QDRANT_URL: http://qdrant:6333
+  QDRANT_COLLECTION: inferscale_semantic_cache
+  EMBEDDING_BACKEND: sentence-transformers
+  EMBEDDING_MODEL: sentence-transformers/all-MiniLM-L6-v2
+
+services:
+  backend:
+    build:
+      context: ./backend
+    environment: *backend-env
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_started
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-inferscale}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inferscale}
+      POSTGRES_DB: ${POSTGRES_DB:-inferscale}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-inferscale}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.4
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant-data:/qdrant/storage
+    restart: unless-stopped
+
+  # Optional CPU inference. Pull a small model once:
+  #   docker compose --profile ollama up -d
+  #   docker compose exec ollama ollama pull qwen2.5:0.5b
+  ollama:
+    image: ollama/ollama:0.5.4
+    profiles: ["ollama"]
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  redis-data:
+  qdrant-data:
+  ollama-models:

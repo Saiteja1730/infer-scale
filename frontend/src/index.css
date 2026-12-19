@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-950 text-slate-300 antialiased;
+  background-image:
+    radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.07), transparent 60%),
+    radial-gradient(700px 400px at 100% 0%, rgba(52, 211, 153, 0.05), transparent 55%);
+  background-attachment: fixed;
+}
+
+::selection {
+  background: rgba(56, 189, 248, 0.25);
+}
+
+/* Thin scrollbars so dense panels stay tidy. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a3340 transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a3340;
+  border-radius: 999px;
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-ink-900/80 shadow-card;
+  }
+
+  .card-header {
+    @apply flex items-center justify-between gap-3 border-b border-line px-5 py-3.5;
+  }
+
+  .card-title {
+    @apply text-[13px] font-medium uppercase tracking-[0.08em] text-slate-400;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-ink-800 px-3.5 py-2 text-sm font-medium text-slate-200 transition-colors hover:border-ink-600 hover:bg-ink-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply border-transparent bg-accent text-ink-950 hover:bg-sky-300;
+  }
+
+  .btn-danger {
+    @apply border-rose/40 bg-rose/10 text-rose hover:bg-rose/20;
+  }
+
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-slate-400 hover:bg-white/5 hover:text-slate-200;
+  }
+
+  .input {
+    @apply w-full rounded-lg border border-line bg-ink-850 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-accent/60 focus:outline-none focus:ring-2 focus:ring-accent/20;
+  }
+
+  .label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em];
+  }
+
+  .badge-sim {
+    @apply border-amber/40 bg-amber/10 text-amber;
+  }
+
+  .badge-live {
+    @apply border-mint/40 bg-mint/10 text-mint;
+  }
+
+  .badge-muted {
+    @apply border-line bg-white/[0.03] text-slate-400;
+  }
+
+  .badge-error {
+    @apply border-rose/40 bg-rose/10 text-rose;
+  }
+
+  .stat-value {
+    @apply font-mono text-2xl font-semibold tracking-tight text-slate-100;
+  }
+
+  .nav-item {
+    @apply flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-400 transition-colors hover:bg-white/[0.04] hover:text-slate-200;
+  }
+
+  .nav-item-active {
+    @apply bg-white/[0.06] text-slate-100;
+  }
+
+  .table-head {
+    @apply text-left text-[11px] font-medium uppercase tracking-[0.08em] text-slate-500;
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.pulse-dot {
+  animation: pulse-dot 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up {
+  animation: fade-up 0.25s ease-out both;
+}
