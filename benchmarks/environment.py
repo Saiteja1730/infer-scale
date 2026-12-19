@@ -9,6 +9,7 @@ configuration endpoints; nothing is filled in from memory.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import platform
 import subprocess
@@ -115,6 +116,34 @@ def _model_fingerprint(path: str | None) -> dict[str, Any]:
     }
 
 
+def _service_versions() -> dict[str, str | None]:
+    """Versions of the cache backends, read from the services themselves."""
+    import socket
+    import urllib.parse
+    import urllib.request
+
+    versions: dict[str, str | None] = {"qdrant": None, "redis": None}
+    qdrant_url = os.environ.get("QDRANT_URL", "http://localhost:6333")
+    try:
+        with urllib.request.urlopen(qdrant_url.rstrip("/") + "/", timeout=3) as response:
+            versions["qdrant"] = json.loads(response.read().decode()).get("version")
+    except Exception:  # noqa: BLE001 - unknown is recorded as unknown
+        pass
+    redis_url = os.environ.get("REDIS_URL", "redis://localhost:6379/0")
+    try:
+        parsed = urllib.parse.urlparse(redis_url)
+        with socket.create_connection((parsed.hostname or "localhost", parsed.port or 6379), timeout=3) as sock:
+            sock.sendall(b"INFO server\r\n")
+            payload = sock.recv(8192).decode(errors="ignore")
+        for line in payload.splitlines():
+            if line.startswith("redis_version:"):
+                versions["redis"] = line.split(":", 1)[1].strip()
+                break
+    except Exception:  # noqa: BLE001
+        pass
+    return versions
+
+
 def _quantization(model_id: str) -> str | None:
     lowered = model_id.lower()
     for marker in ("q4_k_m", "q4_k_s", "q5_k_m", "q8_0", "q4_0", "q5_0", "f16", "fp16"):
@@ -190,6 +219,7 @@ async def capture(
             "packages": _package_versions(),
             "git_commit": _git_commit(repo_root),
         },
+        "services": _service_versions(),
         "model": {
             "id": model_id,
             "provider": next((e["provider"] for e in provider_entries if e["models"]), None),

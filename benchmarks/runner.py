@@ -358,6 +358,25 @@ async def run_scenario(
                 )
                 notes.append(abort_reason)
                 status = "partial"
+            # Write after every level: a sandbox restart in the middle of a
+            # sweep must not throw away the levels that already ran.
+            _write_outputs(
+                {
+                    "external_id": external_id,
+                    "label": label or f"{config.name} / {scenario.name}",
+                    "scenario": scenario.name,
+                    "harness": "python-async",
+                    "status": "partial" if len(measurements) < len(levels) else status,
+                    "started_at": started_at.isoformat(),
+                    "finished_at": _utcnow().isoformat(),
+                    "config": {**config.to_dict(), "gateway_env": gateway_env},
+                    "environment": env,
+                    "summary": {"partial": True, "levels_recorded": len(measurements)},
+                    "notes": "; ".join(notes) if notes else None,
+                    "measurements": measurements,
+                },
+                REPO_ROOT / config.output_dir,
+            )
             if index < len(levels) - 1:
                 await _wait_for_idle(client)
                 await asyncio.sleep(config.load.cooldown_seconds)

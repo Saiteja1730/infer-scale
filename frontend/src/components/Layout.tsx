@@ -20,12 +20,10 @@ const NAV = [
   { to: '/cache', label: 'Cache Analytics', icon: IconDatabase, end: false },
   { to: '/router', label: 'Model Router', icon: IconCpu, end: false },
   { to: '/scheduler', label: 'Request Scheduler', icon: IconGauge, end: false },
+  { to: '/benchmarks', label: 'Benchmark Lab', icon: IconLayers, end: false },
 ]
 
-const UPCOMING = [
-  { label: 'Benchmarks', phase: 'Phase 4', icon: IconLayers },
-  { label: 'Evaluation', phase: 'Phase 6', icon: IconShield },
-]
+const UPCOMING = [{ label: 'Evaluation', phase: 'Phase 6', icon: IconShield }]
 
 const TITLES: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Overview', subtitle: 'Gateway health, throughput and recent requests' },
@@ -44,6 +42,10 @@ const TITLES: Record<string, { title: string; subtitle: string }> = {
   '/scheduler': {
     title: 'Request Scheduler',
     subtitle: 'Inference slots, the waiting queue and the admission policy',
+  },
+  '/benchmarks': {
+    title: 'Benchmark Laboratory',
+    subtitle: 'Real concurrency sweeps: throughput, latency, queueing and the cache, measured',
   },
 }
 

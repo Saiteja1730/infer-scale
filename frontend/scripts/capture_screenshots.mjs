@@ -1,5 +1,5 @@
 /**
- * Capture the Phase 3 dashboard screenshots from a running stack.
+ * Capture the dashboard screenshots from a running stack.
  *
  * The stack must already be up: the gateway on :8000 and `npm run preview` on
  * :4173. Activity for the scheduler shot is generated from two Playground tabs
@@ -74,6 +74,13 @@ async function main() {
   await sleep(1500)
   await viewer.screenshot({ path: `${OUT}/model-router.png`, fullPage: true })
   console.log('captured model-router.png')
+
+  // Phase 4: the Benchmark Laboratory reads stored runs, so it needs both the
+  // cache-off and cache-on sweeps ingested before this is captured.
+  await viewer.goto(`${APP}/benchmarks`, { waitUntil: 'networkidle2' })
+  await sleep(2500)
+  await viewer.screenshot({ path: `${OUT}/benchmarks.png`, fullPage: true })
+  console.log('captured benchmarks.png')
 
   await browser.close()
 }

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { AuthProvider, useAuth } from './lib/auth'
+import { Benchmarks } from './pages/Benchmarks'
 import { CacheAnalytics } from './pages/CacheAnalytics'
 import { Login } from './pages/Login'
 import { ModelRouter } from './pages/ModelRouter'
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/cache" element={<CacheAnalytics />} />
             <Route path="/router" element={<ModelRouter />} />
             <Route path="/scheduler" element={<Scheduler />} />
+            <Route path="/benchmarks" element={<Benchmarks />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

@@ -37,8 +37,11 @@ Phase 3 of a larger build: a FastAPI gateway that authenticates a request, rate 
 | Resource-aware admission control: execute / queue / reject / route elsewhere | Done |
 | Bounded queue, priorities with aging, per-user fairness, token budget, expiry, cancellation | Done |
 | Model Router and Request Scheduler dashboard pages | Done |
-| Tests: 189 unit + integration tests, real Redis/Qdrant/model in the infra suite | Done, all passing |
-| Phase 4 benchmarks, cost/quality analysis | Not started |
+| Tests: 234 unit + integration tests, plus 20 harness tests, real Redis/Qdrant/model in the infra suite | Done, all passing |
+| Benchmark harness: config-driven Python + Locust sweeps, warm-up, safety limits, JSON/CSV export | Done |
+| Benchmark Laboratory page: throughput, latency percentiles, queueing, cache on/off, run configuration | Done |
+| Measured results at concurrency 1-100 on this box, cache off versus cache on | Done, see [docs/benchmarks.md](docs/benchmarks.md) |
+| Phase 5 vLLM / quantization lab | Not started |
 | Phase 5 vLLM / quantization lab | Not started |
 | Phase 6 evaluation, Grafana, extended security | Not started |
 
@@ -218,6 +221,12 @@ The request id is also returned in the `X-Request-ID` response header and can be
 | GET | `/api/v1/cache/stats` | Honest Phase 1 cache status (`enabled: false`) |
 | GET | `/health`, `/ready` | Liveness, readiness (DB, Redis, providers) |
 | GET | `/metrics` | Prometheus text exposition |
+| POST | `/api/v1/benchmarks/runs` | Store a benchmark run the harness measured |
+| GET | `/api/v1/benchmarks/runs` | Your stored runs |
+| GET | `/api/v1/benchmarks/overview` | Runs plus the latest run per scenario |
+| GET | `/api/v1/benchmarks/runs/{id}` | One run with every concurrency level |
+| GET | `/api/v1/benchmarks/runs/{id}/csv` | One run as CSV |
+| DELETE | `/api/v1/benchmarks/runs/{id}` | Delete a run |
 
 Interactive docs: <http://localhost:8000/docs>.
 
@@ -260,6 +269,39 @@ What is **not** claimed: no GPU numbers, no vLLM numbers, no throughput at concu
 
 ---
 
+## Benchmarks
+
+Phase 4 measures the gateway instead of describing it. Two sweeps, identical
+prompts and settings, differing only in `CACHE_ENABLED`, at submitted
+concurrency 1, 5, 10, 25, 50 and 100, with warm-up requests before every level:
+
+```bash
+benchmarks/run_sweep.sh cache_off
+benchmarks/run_sweep.sh cache_on
+```
+
+The harness records TTFT, TPOT, end-to-end latency, P50/P95/P99, requests per
+second, generated tokens per second, active versus submitted concurrency, queue
+wait, cache hit rate, error rate and gateway memory, together with the hardware,
+model, quantization, package versions and the gateway's own scheduler and cache
+settings. Results land in `benchmarks/results/`, in the API, and on the
+Benchmark Laboratory page. Full method, numbers and caveats:
+[docs/benchmarks.md](docs/benchmarks.md).
+
+Headline, measured on one vCPU with no GPU (Qwen2.5-0.5B-Instruct Q4_K_M, llama.cpp in-process):
+
+| Submitted concurrency | cache off: RPS / e2e p95 / TTFT p95 | cache on: RPS / e2e p95 / hit rate |
+|---|---|---|
+| 1 | 0.35 req/s / 2.88 s / 419 ms | 0.47 req/s / 2.86 s / 25% |
+| 5 | 0.35 req/s / 14.18 s / 11.72 s | 28.24 req/s / 242 ms / 100% |
+| 10 | 0.36 req/s / 26.75 s / 24.27 s | 27.42 req/s / 353 ms / 100% |
+| 25 | 0.36 req/s / 66.19 s / 63.70 s | 24.97 req/s / 993 ms / 100% |
+| 50 | 0.35 req/s / 135.29 s / 132.86 s | 25.52 req/s / 1.89 s / 100% |
+| 100 | 0.35 req/s / 270.48 s / 268.00 s | 21.23 req/s / 4.55 s / 100% |
+
+Every level above is a measured run; the queue wait, active slot count and memory behind each number are in [docs/benchmarks.md](docs/benchmarks.md).
+
+
 ## Testing
 
 ```bash
@@ -292,7 +334,7 @@ Not implemented yet: refresh tokens, API keys, admin RBAC, audit log table, per-
 
 ## Limitations (read before the interview)
 
-1. **No caching, routing or scheduling yet.** Those are Phases 2–3. `/api/v1/cache/stats` returns `enabled: false` rather than a fake hit rate.
+1. **The benchmark numbers describe one vCPU.** They are end-to-end for this machine, with the load generator sharing the only core, and they say nothing about server hardware. No GPU number exists because there is no GPU.
 2. **Metrics are per process.** With multiple replicas each exposes its own counters; Prometheus is the intended aggregator (the endpoint exists, the scrape config does not yet).
 3. **Prompt tokens on the in-process llama.cpp path are estimated.** Completion tokens are tokenizer-accurate.
 4. **Docker was not run in the build environment.** The Dockerfiles and Compose file are written against real base images and the app's actual start command, but they have not been built here. Native runs are verified.
@@ -316,7 +358,7 @@ backend/
   migrations/      Alembic
   tests/           unit + integration
 frontend/
-  src/pages/       Login, Overview, Playground
+  src/pages/       Login, Overview, Playground, CacheAnalytics, ModelRouter, Scheduler, Benchmarks
   src/lib/         typed API client, SSE reader, auth context
   src/components/  layout, badges, stat cards, icons
 docs/              architecture, request lifecycle, interview notes
@@ -324,7 +366,9 @@ scripts/           dev, smoke, model download
 docker-compose.yml, Makefile, .env.example
 ```
 
-`ml/`, `benchmarks/`, `notebooks/` and `infrastructure/` are placeholders for later phases and contain no code yet.
+`benchmarks/` holds the Phase 4 harness (runner, Locust file, config, results).
+`ml/` holds the trained classifier and latency predictor with their training
+scripts. `notebooks/` and `infrastructure/` are still placeholders.
 
 ---
 

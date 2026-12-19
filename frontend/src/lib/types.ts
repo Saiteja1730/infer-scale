@@ -514,3 +514,70 @@ export interface SchedulerSnapshot {
   generated_at: string
   active_requests?: { request_id: string; status: string; age_ms: number }[]
 }
+
+// --- Phase 4: benchmarks ------------------------------------------------
+export interface BenchmarkMeasurement {
+  id: string
+  concurrency: number
+  phase: string
+  requests: number
+  successes: number
+  errors: number
+  error_breakdown: Record<string, number>
+  wall_seconds: number
+  rps: number | null
+  output_tokens_total: number
+  tokens_per_second: number | null
+  ttft_p50_ms: number | null
+  ttft_p95_ms: number | null
+  ttft_p99_ms: number | null
+  tpot_p50_ms: number | null
+  tpot_p95_ms: number | null
+  tpot_p99_ms: number | null
+  e2e_p50_ms: number | null
+  e2e_p95_ms: number | null
+  e2e_p99_ms: number | null
+  queue_wait_p50_ms: number | null
+  queue_wait_p95_ms: number | null
+  queue_wait_p99_ms: number | null
+  active_max: number
+  active_mean: number | null
+  submitted_max: number
+  queue_depth_mean: number | null
+  cache_hits: number
+  cache_misses: number
+  cache_bypasses: number
+  cache_disabled: number
+  hit_rate: number | null
+  memory_rss_peak_mb: number | null
+  memory_used_peak_mb: number | null
+  skipped: boolean
+  skip_reason: string | null
+}
+
+export interface BenchmarkRunSummary {
+  id: string
+  external_id: string
+  label: string
+  scenario: string
+  harness: string
+  status: string
+  started_at: string
+  finished_at: string | null
+  created_at: string
+  measurement_count: number
+  notes: string | null
+}
+
+export interface BenchmarkRun extends BenchmarkRunSummary {
+  config: Record<string, unknown>
+  environment: Record<string, unknown>
+  summary: Record<string, unknown>
+  measurements: BenchmarkMeasurement[]
+}
+
+export interface BenchmarkOverview {
+  runs: BenchmarkRunSummary[]
+  latest_by_scenario: Record<string, string>
+  scenarios: string[]
+}

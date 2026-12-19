@@ -1,4 +1,6 @@
 import type {
+  BenchmarkOverview,
+  BenchmarkRun,
   CacheConfig,
   CacheEntryPage,
   CacheInvalidateResult,
@@ -136,6 +138,11 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(body),
     }),
+  benchmarkOverview: () => request<BenchmarkOverview>('/api/v1/benchmarks/overview'),
+  benchmarkRun: (runId: string) => request<BenchmarkRun>(`/api/v1/benchmarks/runs/${runId}`),
+  deleteBenchmarkRun: (runId: string) =>
+    request<void>(`/api/v1/benchmarks/runs/${runId}`, { method: 'DELETE' }),
+  benchmarkCsvUrl: (runId: string) => `${BASE}/api/v1/benchmarks/runs/${runId}/csv`,
   scheduler: () => request<SchedulerSnapshot>('/api/v1/scheduler'),
   schedulerQueue: () =>
     request<{

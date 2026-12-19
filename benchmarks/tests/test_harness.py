@@ -187,8 +187,13 @@ def test_csv_export_has_a_row_per_level(tmp_path):
 def test_the_shipped_config_loads():
     config = load_config(REPO_ROOT / "benchmarks" / "config" / "sweep.json")
     assert config.load.levels == [1, 5, 10, 25, 50, 100]
-    assert config.load.requests_for(100) == 200
-    assert config.load.requests_for(1) == 16
+    # Derived from the config, not hard-coded: the sweep size is a setting.
+    expected = max(
+        config.load.min_requests_per_level,
+        config.load.requests_per_level_multiplier * 100,
+    )
+    assert config.load.requests_for(100) == expected
+    assert config.load.requests_for(1) == config.load.min_requests_per_level
     assert {scenario.name for scenario in config.scenarios} == {"cache_off", "cache_on"}
     assert config.total_requests() <= config.safety.max_total_requests
 

@@ -116,3 +116,39 @@ bonus, so a request that had waited one second held a fractionally better
 priority than a newcomer and beat the per-user fairness tiebreak. The fairness
 test failed and the fix was to age in whole levels. That is the kind of thing
 that only shows up when the policy is asserted rather than eyeballed.
+
+## Phase 4: measuring instead of claiming
+
+**"How do you know these numbers are real?"** Because the harness cannot
+produce them any other way. Every latency is a wall clock in the load client,
+every token count comes from the gateway's own usage event, and every queue
+wait is the scheduler's own measurement surfaced in the `scheduled` SSE event.
+The run stores the hardware, the model file's sha256, the package versions, the
+git commit and the exact environment the gateway was started with. A reader can
+re-run `benchmarks/run_sweep.sh` and compare.
+
+**"What did you refuse to report?"** Serving cost. There is no GPU and no
+metered API on this machine, so any cost per million tokens would be a number I
+invented. The same goes for concurrency levels the box cannot hold: they are
+stored as skipped with a reason rather than as a zero.
+
+**"Why is throughput flat while submitted concurrency goes to 100?"** One
+vCPU, one inference slot. Everything above concurrency 1 waits in the queue, so
+requests per second stay around 0.36 and the p95 end-to-end latency grows with
+the queue in front of the slot. Reporting that honestly is more useful than
+picking a concurrency where the curve looks nicer.
+
+**"What did the cache change?"** The shape of the curve, not just the average.
+A cache hit never takes an inference slot, so the throughput ceiling at high
+concurrency becomes the gateway's own per-request overhead instead of the
+model's decode rate. The cache-on sweep uses the same eight prompts, so nearly
+every hit is an exact hit; the semantic path is exercised by the cache tests,
+not by this sweep, and the docs say so.
+
+**"What went wrong while building this?"** Two things worth admitting. An
+`.env` I created for the benchmark gateway leaked into the test suite through
+pydantic-settings and turned one Phase 3 fallback test red; the fix was to keep
+benchmark configuration in `benchmarks/env/*.env`, read by the launcher, so the
+application and the tests are unaffected. And the sandbox restarted mid-sweep,
+which killed the gateway and lost the levels that had already run; the runner
+now writes the partial run after every level.
