@@ -8,6 +8,7 @@ from app.api.v1 import (
     cache,
     chat,
     conversations,
+    lab,
     metrics,
     model_router,
     providers,
@@ -26,3 +27,4 @@ api_router.include_router(cache.router)
 api_router.include_router(model_router.router)
 api_router.include_router(scheduler.router)
 api_router.include_router(benchmarks.router)
+api_router.include_router(lab.router)

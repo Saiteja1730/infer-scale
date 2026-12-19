@@ -293,3 +293,75 @@ class BenchmarkMeasurement(Base):
     __table_args__ = (
         Index("ix_benchmark_measurements_run", "run_id", "concurrency"),
     )
+
+
+class LabExperiment(Base):
+    """One laboratory experiment: its question, configuration and environment.
+
+    The laboratory measures outside the gateway (it drives llama-server
+    directly), so this table is the bridge: the harness posts what it measured
+    and the dashboard reads it. Nothing here is inferred from another row.
+    """
+
+    __tablename__ = "lab_experiments"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("lexp"))
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    # The harness's own id (experiment key plus a run stamp), so a re-post
+    # replaces the previous result instead of duplicating it.
+    external_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    experiment: Mapped[str] = mapped_column(String(60), nullable=False, index=True)
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    question: Mapped[str | None] = mapped_column(String(600))
+    backend: Mapped[str | None] = mapped_column(String(200))
+    status: Mapped[str] = mapped_column(String(20), default="completed", nullable=False)
+    started_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    finished_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    config: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    environment: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    findings: Mapped[list[str]] = mapped_column(JSON, default=list)
+    notes: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+    trials: Mapped[list[LabTrial]] = relationship(
+        back_populates="experiment", cascade="all, delete-orphan", order_by="LabTrial.position"
+    )
+
+    __table_args__ = (
+        Index("ix_lab_experiments_user_created", "user_id", "created_at"),
+        Index("ix_lab_experiments_user_external", "user_id", "external_id", unique=True),
+    )
+
+
+class LabTrial(Base):
+    """One variant of one experiment.
+
+    ``status`` is load-bearing: ``measured`` means a number came back from a real
+    run, ``estimated`` means it is a model or a formula, ``unavailable`` means it
+    could not run here, ``not_supported`` means the backend has no such feature,
+    and ``not_implemented`` means InferScale has not built it. Metrics are a JSON
+    object because the measured quantities differ per experiment; a metric that
+    was not measured is absent, never zero.
+    """
+
+    __tablename__ = "lab_trials"
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True, default=lambda: new_id("ltrl"))
+    experiment_id: Mapped[str] = mapped_column(
+        ForeignKey("lab_experiments.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    variant: Mapped[str] = mapped_column(String(80), nullable=False)
+    status: Mapped[str] = mapped_column(String(20), default="measured", nullable=False)
+    status_reason: Mapped[str | None] = mapped_column(String(1200))
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    config: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    evidence: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)
+
+    experiment: Mapped[LabExperiment] = relationship(back_populates="trials")
+
+    __table_args__ = (Index("ix_lab_trials_experiment", "experiment_id", "position"),)
