@@ -48,8 +48,13 @@ class LlamaCppServerProvider(ChatProvider):
         models: list[ProviderModel] | None = None,
         timeout_seconds: float = 120.0,
         api_key: str | None = None,
+        cache_prompt: bool | None = None,
     ) -> None:
         self.name = name
+        # llama-server's prompt cache. None leaves the server default alone;
+        # true or false makes the gateway's intent explicit, which is what the
+        # prefix-cache experiment measures on the server side.
+        self.cache_prompt = cache_prompt
         self.label = label
         self.base_url = base_url.rstrip("/")
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
@@ -125,6 +130,8 @@ class LlamaCppServerProvider(ChatProvider):
             body["seed"] = params.seed
         if params.stop:
             body["stop"] = params.stop
+        if self.cache_prompt is not None:
+            body["cache_prompt"] = self.cache_prompt
         usage: Usage | None = None
         finish_reason = "stop"
         produced = 0

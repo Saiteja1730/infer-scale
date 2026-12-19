@@ -77,6 +77,7 @@ def build_providers(settings: Settings) -> list[ChatProvider]:
                     )
                 ],
                 timeout_seconds=settings.provider_timeout_seconds,
+                cache_prompt=settings.llamacpp_cache_prompt,
             )
         )
     if settings.vllm_enabled:
