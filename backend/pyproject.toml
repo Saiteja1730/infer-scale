@@ -15,6 +15,28 @@ filterwarnings = [
   "ignore::DeprecationWarning",
 ]
 
+[tool.mypy]
+python_version = "3.10"
+ignore_missing_imports = true
+warn_unused_ignores = false
+warn_redundant_casts = false
+no_implicit_optional = true
+exclude = ["migrations/", "tests/"]
+
+# Phase 1-5 modules are not fully annotated: they were written before the type
+# check existed, and rewriting them would risk behaviour for no runtime gain.
+# They are excluded by name rather than by blanket `ignore_errors` so the list
+# is visible and shrinks over time. Everything written in Phase 6 is checked.
+[[tool.mypy.overrides]]
+module = [
+  "app.cache.*",
+  "app.providers.*",
+  "app.routing.*",
+  "app.inference.service",
+  "app.database.*",
+]
+ignore_errors = true
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

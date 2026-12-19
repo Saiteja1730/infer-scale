@@ -30,7 +30,7 @@ from app.core.logging import get_logger
 from app.providers.registry import Candidate
 from app.routing.complexity import ComplexityClassifier, ComplexityPrediction
 from app.routing.features import QueryFeatures, features_from_messages
-from app.routing.latency import LatencyPredictor, LatencyPrediction
+from app.routing.latency import LatencyPrediction, LatencyPredictor
 from app.routing.models import (
     TARGET_TIER,
     ModelArchitecture,

@@ -10,17 +10,20 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # CI runs without a GPU, without a model file and without paid services. Every
+  # job below is CPU-only and finishes on a free runner.
+  ENVIRONMENT: test
+  SECRET_KEY: ci-only-secret-not-used-anywhere-else-0123456789
+  DATABASE_URL: sqlite+aiosqlite:///./ci.db
+
 jobs:
   backend:
-    name: Backend (lint, tests, migrations)
+    name: Backend (lint, types, tests, migrations)
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: backend
-    env:
-      ENVIRONMENT: test
-      SECRET_KEY: ci-only-secret-not-used-anywhere-else
-      DATABASE_URL: sqlite+aiosqlite:///./ci.db
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,17 +32,66 @@ jobs:
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
       - name: Install dependencies
-        run: pip install -r requirements-dev.txt
-      - name: Lint
+        run: pip install -r requirements-dev.txt mypy
+      - name: Lint (ruff)
         run: ruff check app tests
+      - name: Type check (mypy)
+        run: mypy app
       - name: Tests
         run: python -m pytest -q
       - name: Migrations apply cleanly
         env:
           DATABASE_URL: sqlite:///./ci.db
         run: |
+          rm -f ci.db
           alembic upgrade head
-          python -c "import sqlite3; print(sorted(r[0] for r in sqlite3.connect('ci.db').execute(\"select name from sqlite_master where type='table'\")))"
+          alembic downgrade base
+          alembic upgrade head
+          python - <<'PY'
+          import sqlite3
+          tables = sorted(r[0] for r in sqlite3.connect("ci.db").execute(
+              "select name from sqlite_master where type='table'"))
+          required = {
+              "users", "conversations", "messages", "inference_requests",
+              "benchmark_runs", "benchmark_measurements",
+              "lab_experiments", "lab_trials",
+              "evaluation_runs", "evaluation_results",
+              "api_keys", "audit_log",
+          }
+          missing = required - set(tables)
+          assert not missing, f"missing tables: {missing}"
+          print("schema ok:", len(tables), "tables")
+          PY
+
+  harnesses:
+    name: Harnesses (benchmarks, laboratory, evaluation)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: backend/requirements-dev.txt
+      - name: Install dependencies
+        # No model, no llama.cpp build: the harness tests exercise the scoring,
+        # the statistics and the payload shapes, and skip anything that needs a
+        # server or a GGUF file.
+        run: pip install -r backend/requirements-dev.txt
+      - name: Benchmark harness tests
+        run: python -m pytest -q benchmarks/tests
+        env:
+          PYTHONPATH: .
+      - name: Evaluation tests
+        run: python -m pytest -q eval/tests
+        env:
+          PYTHONPATH: .
+      - name: Laboratory catalogue renders
+        run: |
+          python lab/render_docs.py
+          git diff --exit-code docs/inference-internals.md
+        env:
+          PYTHONPATH: .
 
   frontend:
     name: Frontend (types, lint, build)
@@ -85,6 +137,14 @@ jobs:
           tags: inferscale-frontend:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  compose:
+    name: Compose file is valid
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: docker compose -f docker-compose.yml config --quiet
 
   secret-scan:
     name: Secret scan

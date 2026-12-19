@@ -2,101 +2,146 @@
 
 **An LLM inference gateway you can run on a laptop, with no API key and no GPU.**
 
-Phase 5 of a larger build: a FastAPI gateway that authenticates a request, rate limits it, serves it from an exact or a semantic cache when it safely can, otherwise routes it to a provider, streams the answer token by token, and records what actually happened (tokens, time to first token, latency, cache outcome, and whether a real model ran). A React dashboard shows the same numbers.
+InferScale sits in front of one or more model backends and does the work a gateway is supposed to do:
+authenticate the caller, rate limit them, answer from a cache when reuse is provably safe, route the request
+to a model it can actually serve, admit it into a bounded queue instead of melting the box, stream the answer
+back token by token, and record what really happened. Then it measures itself: throughput, latency, quality,
+memory, and what each optimization bought.
+
+Everything below describes code in this repository that was executed. Where a number is measured it says so;
+where something could not run on this machine it says that instead.
+
+![Response quality evaluation](docs/screenshots/evaluation.png)
 
 ![Laboratory](docs/screenshots/laboratory.png)
 
-![Model Router](docs/screenshots/model-router.png)
-
-![Request Scheduler](docs/screenshots/request-scheduler.png)
-
-> Everything below describes code that exists in this repository and was executed. Where a number is measured, it says so; where a component is not built yet, it says that too.
+![Benchmark Laboratory](docs/screenshots/benchmarks.png)
 
 ---
 
-## What works today (Phases 1-3)
+## The problem and the aim
+
+Serving an LLM is not one problem, it is six that collide: cost, latency, throughput, quality, memory and
+safety. A person building on top of a model usually gets one of them at a time. A production gateway has to
+trade them against each other, and it has to be able to say *why* it made each trade.
+
+**Aim.** Build a gateway that runs on a single CPU-only machine with a quantized open model, and that is
+honest about every number it reports: a cache hit is a hit only when the reuse guards agree, a routing
+decision comes with its reasons, a benchmark row exists only if it was measured, and a quality score comes
+from rule-based checks rather than from a model's opinion of itself.
+
+**What that looks like when it works.** One request travels: auth → rate limit → trace start → cache lookup
+with reuse guards → complexity classification → routing with a written explanation → admission control with a
+bounded queue → provider stream → persistence → metrics, logs and a trace span per stage. Any stage can refuse
+the request, and every refusal has a name.
+
+---
+
+## What works today (Phases 1-6)
 
 | Capability | Status |
 | --- | --- |
-| FastAPI gateway, versioned `/api/v1` API, OpenAPI docs | Done |
-| JWT auth (register, login, `me`), bcrypt password hashing | Done |
+| FastAPI gateway, versioned `/api/v1`, OpenAPI docs | Done |
+| JWT auth, bcrypt-sha256 password hashing, refresh-free tokens | Done |
+| API keys: hashed at rest, shown once, revocable, per-key rate limits | Done |
+| RBAC: user and admin roles, restricted admin endpoints, bootstrap promotion | Done |
+| Audit log: register, login success and failure, key lifecycle, admin actions, deletions | Done |
 | Redis-backed rate limiting with in-memory fallback | Done |
-| Structured JSON logs with request correlation IDs | Done |
-| One error envelope for every failure | Done |
+| Structured JSON logs with request correlation ids, plus per-request traces | Done |
+| Body size limit, security headers, one error envelope for every failure | Done |
 | SSE streaming with real cancellation | Done |
-| Provider layer: Ollama, llama.cpp (in-process or server), simulation | Done |
-| Provider health checks and configurable fallback | Done |
-| React + TypeScript + Vite + Tailwind dashboard: Overview, AI Playground | Done |
-| Conversations, messages and per-request metadata persisted | Done |
-| Docker Compose: backend, frontend, Redis, Postgres, Qdrant | Config provided, not built here (no Docker in the build environment) |
-| Exact cache: canonical keys, Redis, TTL, indexes, explicit invalidation | Done |
-| Semantic cache: MiniLM embeddings, Qdrant HNSW, threshold, per-candidate validation | Done |
-| Reuse guards: sensitivity, time sensitivity, numbers/dates/negation, documents, multi-turn | Done |
-| Cache Analytics page: hits, misses, hit rate, bypasses, refusals, invalidation controls | Done |
-| Trained complexity classifier (LR / random forest / XGBoost compared), served with its metrics | Done |
-| Model router: complexity -> tier, availability, predicted latency, KV fit, explained per decision | Done |
-| Latency predictor trained on 126 requests measured on this machine (test MAE 853 ms, R2 0.93) | Done |
-| Resource-aware admission control: execute / queue / reject / route elsewhere | Done |
-| Bounded queue, priorities with aging, per-user fairness, token budget, expiry, cancellation | Done |
-| Model Router and Request Scheduler dashboard pages | Done |
-| Tests: 234 unit + integration tests, plus 20 harness tests, real Redis/Qdrant/model in the infra suite | Done, all passing |
-| Benchmark harness: config-driven Python sweeps, warm-up, safety limits, JSON/CSV export | Done |
-| Benchmark Laboratory page: throughput, latency percentiles, queueing, cache on/off, run configuration | Done |
-| Measured results at concurrency 1-100 on this box, cache off versus cache on | Done, see [docs/benchmarks.md](docs/benchmarks.md) |
-| Quantization laboratory: Q4_K_M / Q8_0 / F16 measured on CPU (size, memory, TTFT, TPOT, perplexity, accuracy) | Done, see [docs/quantization.md](docs/quantization.md) |
-| Optimization laboratory: prefix caching, KV cache quantization, speculative decoding, continuous batching, prefill chunking, context overflow, cancellation | Done, see [docs/inference-optimization.md](docs/inference-optimization.md) |
-| Inference-internals catalogue: implemented / delegated / documented, served by the API and rendered in the UI | Done, see [docs/inference-internals.md](docs/inference-internals.md) |
-| Laboratory dashboard page on stored results, with measured / unavailable status per variant | Done |
-| vLLM provider adapter and Kaggle/Colab GPU notebooks | Written, **not executed** here (no GPU), see [docs/vllm-gpu-path.md](docs/vllm-gpu-path.md) |
-| Phase 6 evaluation, Grafana, extended security | Not started |
-
-The dashboard shows the not-yet-built sections greyed out with their phase label, so nobody mistakes a roadmap item for a feature.
+| Providers: Ollama, llama.cpp (in-process or server), vLLM (written, not executed), simulation | Done |
+| Exact cache (Redis) and semantic cache (Qdrant + MiniLM) with reuse guards | Done |
+| Trained complexity classifier, served with its own metrics | Done |
+| Model router: complexity → tier, availability, predicted latency, KV fit, explained per decision | Done |
+| Latency predictor trained on measurements from this machine | Done |
+| Admission control: execute / queue / reject / route elsewhere, bounded queue, fairness | Done |
+| Benchmark harness: config-driven sweeps, warm-up, safety limits, JSON and CSV | Done |
+| Quantization and optimization laboratory: nine experiments, all executed here | Done |
+| Response quality evaluation: 48 items, six categories, rule-based scoring, three configurations | Done |
+| Prometheus metrics: requests, errors, latency, TTFT, TPOT, tokens, cache, routing, provider health | Done |
+| Grafana dashboard (13 panels) and Prometheus scrape config | Config provided, not built here (no Docker) |
+| Evaluation dashboard page on real stored results | Done |
+| Tests: 276 backend passed + 6 skipped, 20 benchmark harness, 19 evaluation | Done, all passing |
+| GitHub Actions: lint, type-check, tests, migrations, frontend build, Docker builds | Written, not run here (no GitHub runner) |
+| GPU path: vLLM adapter and Kaggle/Colab notebooks | Written, **not executed** (no GPU) |
+| Deployment | Not done: build locally, push to GitHub, hosting decided separately |
 
 ---
 
-## The laboratory in one paragraph
+## Measured results
 
-Phase 5 measures what the inference stack actually does on this machine, not what the documentation says it should.
-Three precisions of one checkpoint (Q4_K_M, Q8_0, F16) are compared on file size, resident memory, time to first
-token, time per output token, throughput, perplexity and a fixed accuracy set; then each optimization llama.cpp really
-supports is switched on and measured. The results are stored through the gateway's own API and rendered on the
-Laboratory page, with `measured`, `estimated`, `unavailable`, `not supported` and `not implemented` kept distinct so
-a missing number can never be read as a zero. Headline: prefix caching cut median time to first token from 7032 ms to
-286 ms, Q4_K_M cost 0.21 perplexity against F16 while running 1.8x faster, and speculative decoding made generation
-20% slower on a single core despite 50% draft acceptance. Full numbers in
-[docs/quantization.md](docs/quantization.md) and [docs/inference-optimization.md](docs/inference-optimization.md).
+Every number in this section came from a real run on the machine this was built on: **1 vCPU (Xeon Platinum
+8375C), 2 GB RAM, no GPU**, Qwen2.5-0.5B-Instruct as GGUF, llama.cpp build b13525.
 
-## Caching in one paragraph
+### Response quality across quantizations (Phase 6)
 
-Every request is keyed on its normalized messages, system instructions, model, generation parameters, context documents and user scope. That key is looked up in Redis (exact). If it misses, the query is embedded with `all-MiniLM-L6-v2` and searched in Qdrant (semantic), filtered to the same partition and validated before anything is reused: numbers, dates and negation must match exactly, and the scope, model, parameters, system prompt and documents must be identical. Sensitive and time-sensitive requests bypass both caches entirely; requests with documents or conversation history only allow exact reuse. Full detail, including the reason codes and the measured numbers, is in [docs/caching.md](docs/caching.md).
+48 authored items across six categories, scored by rule-based checks (no model grading a model). 48 items ×
+3 configurations = 144 scored answers, stored through the gateway's own API.
+
+| Configuration | Accuracy | Median latency | TTFT p50 | Peak RSS | File size | Seconds per correct answer |
+| --- | --- | --- | --- | --- | --- | --- |
+| Q4_K_M | 33/48 = 68.8% | 1,446 ms | 545 ms | 533 MB | 398 MB | 2.10 s |
+| Q8_0 | 36/48 = 75.0% | 1,382 ms | 514 ms | 629 MB | 531 MB | 1.84 s |
+| F16 | 36/48 = 75.0% | 2,458 ms | 1,056 ms | 1,328 MB | 1,266 MB | 3.28 s |
+
+Per category (Q4 / Q8 / F16 out of 8): factual 6/6/7, reasoning 2/3/2, coding 5/5/5, math 5/7/7, JSON 7/7/7,
+context-grounded 8/8/8.
+
+What that says: Q4 gives up three correct answers against Q8 and is *slower per correct answer* on this box;
+F16 buys nothing over Q8 while costing 2.2× the memory and 1.8× the latency; reasoning is where a 0.5B model
+collapses; grounded answering is where it is flawless. Mean semantic similarity (0.69-0.72) sits close to
+accuracy (0.69-0.75) and disagrees with it item by item, which is why the harness reports similarity and never
+uses it as a verdict. Full method and the item-by-item failures: [docs/evaluation.md](docs/evaluation.md).
+
+### Throughput and latency under load (Phase 4)
+
+| Submitted concurrency | cache off: req/s / e2e p95 / TTFT p95 | cache on: req/s / e2e p95 / hit rate |
+|---|---|---|
+| 1 | 0.35 / 2.88 s / 419 ms | 0.47 / 2.86 s / 25% |
+| 5 | 0.35 / 14.18 s / 11.72 s | 28.24 / 242 ms / 100% |
+| 10 | 0.36 / 26.75 s / 24.27 s | 27.42 / 353 ms / 100% |
+| 25 | 0.36 / 66.19 s / 63.70 s | 24.97 / 993 ms / 100% |
+| 50 | 0.35 / 135.29 s / 132.86 s | 25.52 / 1.89 s / 100% |
+| 100 | 0.35 / 270.48 s / 268.00 s | 21.23 / 4.55 s / 100% |
+
+One vCPU generates ~0.35 req/s and nothing about concurrency changes that; what changes is the queue, and the
+cache is the only thing that turns concurrency into throughput. Method and caveats:
+[docs/benchmarks.md](docs/benchmarks.md).
+
+### What each optimization actually did (Phase 5)
+
+Prefix caching cut median time to first token from 7,032 ms to 286 ms (24.6×) on a ~660-token shared prefix.
+KV cache quantization at 8k context moved resident memory 668 → 623 → 599 MB for f16/q8_0/q4_0 KV, against
+theoretical cache sizes of 96/51/27 MB, so the measurement and the formula agree. Speculative decoding made
+generation **20% slower** on one core despite 50% draft acceptance, because the draft competes with the target
+for the same core. Full numbers: [docs/quantization.md](docs/quantization.md),
+[docs/inference-optimization.md](docs/inference-optimization.md).
 
 ---
 
 ## Quick start
 
-### A. Local, no model, no Docker (fastest path)
-
-Requires Python 3.10+ and Node 20+.
+### A. No model, no Docker (fastest path)
 
 ```bash
-cp .env.example .env                     # set SECRET_KEY to anything long
+cp .env.example .env                      # set SECRET_KEY to anything long
 cd backend && pip install -r requirements-dev.txt
-uvicorn app.main:app --port 8000          # http://localhost:8000/docs
+uvicorn app.main:app --port 8000           # http://localhost:8000/docs
 
-cd ../frontend && npm install && npm run dev   # http://localhost:5173
+cd ../frontend && npm install && npm run dev    # http://localhost:5173
 ```
 
-Open <http://localhost:5173>, create an account, and send a prompt. With no model installed the gateway falls back to the **simulation** provider: every such response is labelled `SIMULATION` in the UI and `"simulated": true` in the API. Nothing pretends to be a real model.
+With no model installed the gateway falls back to the **simulation** provider: every such response is
+labelled `SIMULATION` in the UI and `"simulated": true` in the API. Nothing pretends to be a real model.
 
-### B. Real CPU inference with llama.cpp (no Ollama, no server)
+### B. Real CPU inference with llama.cpp in-process
 
 ```bash
 pip install -r backend/requirements-llamacpp.txt \
   --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
-./scripts/download_gguf.sh qwen2.5-0.5b          # ~400 MB into ./models
+./scripts/download_gguf.sh qwen2.5-0.5b        # ~400 MB into ./models
 ```
-
-Then in `.env`:
 
 ```ini
 LLAMACPP_MODE=inprocess
@@ -105,13 +150,26 @@ LLAMACPP_MODEL_ID=qwen2.5-0.5b-instruct-q4_k_m
 DEFAULT_PROVIDER=llamacpp
 ```
 
-The GGUF file is loaded into the gateway process on the first request and runs on CPU. This is the path the measurements below came from.
-
-### C. Real CPU inference with Ollama
+### C. llama.cpp server mode (what the laboratory and evaluation drive)
 
 ```bash
-ollama serve
-ollama pull qwen2.5:0.5b        # or llama3.2:1b, qwen2.5:3b
+# a CPU build of llama.cpp; b13525 is the one used here
+curl -L -o lc.tar.gz https://github.com/ggml-org/llama.cpp/releases/download/b13525/llama-b13525-bin-ubuntu-x64.tar.gz
+tar xzf lc.tar.gz && export LAB_LLAMA_BIN=$PWD/llama-b13525
+
+llama-server -m models/qwen2.5-0.5b-instruct-q4_k_m.gguf --port 8080 -c 4096
+```
+
+```ini
+LLAMACPP_MODE=server
+LLAMACPP_BASE_URL=http://localhost:8080
+DEFAULT_PROVIDER=llamacpp
+```
+
+### D. Ollama
+
+```bash
+ollama serve && ollama pull qwen2.5:0.5b
 ```
 
 ```ini
@@ -119,101 +177,116 @@ OLLAMA_BASE_URL=http://localhost:11434
 DEFAULT_PROVIDER=ollama
 ```
 
-Ollama reports its own `prompt_eval_count` / `eval_count`, so token counts on that path are measured, not estimated.
-
-### D. Docker Compose
+### E. Docker Compose
 
 ```bash
-docker compose up --build                 # gateway :8000, dashboard :8080, Postgres, Redis, Qdrant
-docker compose --profile ollama up -d     # optional local model runtime
-docker compose exec ollama ollama pull qwen2.5:0.5b
+docker compose up --build                   # gateway :8000, dashboard :8080, Postgres, Redis, Qdrant
+docker compose --profile ollama up -d       # optional local model runtime
+docker compose --profile observability up -d   # Prometheus :9090, Grafana :3000
 ```
 
-The backend container applies Alembic migrations on start. The dashboard is served by nginx, which proxies `/api` to the gateway with buffering disabled so SSE passes through.
+The Dockerfiles and Compose file are written against real base images and the app's actual start command, but
+**they were not built in this environment** (no Docker). The observability profile and the Grafana dashboard
+are likewise config-only here.
+
+### F. Optional GPU path (not executed here)
+
+`app/providers/vllm.py` speaks the OpenAI-compatible API and reads `/version`, the prefix-cache counters and
+the queue length. `notebooks/kaggle_gpu_lab.ipynb` and `notebooks/colab_gpu_lab.ipynb` reproduce the
+laboratory experiments on a free GPU. None of it ran on this machine: there is no GPU.
+See [docs/vllm-gpu-path.md](docs/vllm-gpu-path.md).
 
 ---
 
 ## Architecture
 
+### High level
+
 ```mermaid
-flowchart LR
-    U[Browser / API client] -->|JWT + JSON| G[FastAPI gateway]
-    G --> RL[Rate limiter<br/>Redis, memory fallback]
-    RL --> P[Provider registry]
-    P --> H{Health check}
-    H -->|healthy| O[Ollama]
-    H -->|healthy| L[llama.cpp<br/>in-process or server]
-    H -->|fallback| S[Simulation<br/>labelled]
-    O --> ST[SSE stream]
-    L --> ST
-    S --> ST
-    ST --> C[Client]
-    G --> DB[(PostgreSQL / SQLite)]
-    G --> M[In-process metrics]
-    M --> D[React dashboard]
+flowchart TB
+    subgraph Client
+        B[Browser dashboard]
+        S[Script with API key]
+    end
+    subgraph Gateway["FastAPI gateway"]
+        MW[Request context<br/>correlation id + trace + body limit + headers]
+        AUTH[Auth<br/>JWT or API key + RBAC]
+        RL[Rate limiter<br/>Redis, memory fallback]
+        CACHE[Cache layer<br/>exact + semantic + guards]
+        ROUTER[Model router<br/>complexity → tier, latency, KV fit]
+        ADMIT[Admission control<br/>execute / queue / reject / elsewhere]
+        PROV[Provider registry<br/>ollama / llamacpp / vllm / simulation]
+        OBS[Metrics, traces, audit]
+    end
+    DB[(Postgres or SQLite)]
+    REDIS[(Redis)]
+    QDRANT[(Qdrant)]
+    PROM[(Prometheus)]
+    GRAF[(Grafana)]
+
+    B --> MW
+    S --> MW
+    MW --> AUTH --> RL --> CACHE --> ROUTER --> ADMIT --> PROV
+    CACHE --> REDIS
+    CACHE --> QDRANT
+    GATEWAY --> DB
+    OBS --> PROM --> GRAF
 ```
 
-Phase 1 is deliberately narrow: auth → rate limit → provider → stream → record. Caching, routing and scheduling slot in between the rate limiter and the provider registry in later phases; the seams are already there (`ChatService`, `ProviderRegistry`).
+### One streaming request, end to end
 
 ```mermaid
 sequenceDiagram
     participant C as Client
     participant G as Gateway
     participant R as Redis
-    participant P as Provider
+    participant Q as Qdrant
+    participant M as llama.cpp
     participant D as Database
-    C->>G: POST /api/v1/chat/stream (JWT, messages, params)
-    G->>G: validate payload, resolve provider, estimate prompt tokens
-    G->>R: INCR rate-limit counter
-    R-->>G: count, TTL
-    G->>D: insert request row (status=streaming) + user message
-    G-->>C: event: meta (provider, model, simulated, request id)
-    G->>P: stream completion
-    loop each token
-        P-->>G: delta
-        G-->>C: event: delta
-        G->>G: check cancel flag / client disconnect
+    C->>G: POST /api/v1/chat/stream (JWT or isk_ key)
+    G->>G: correlation id, trace begin, body limit, auth, RBAC
+    G->>R: rate-limit counter (per user, or per key)
+    G->>G: span routing: complexity → tier → candidate with reasons
+    G->>R: exact cache lookup (canonical key, user scope)
+    alt exact miss and reusable
+        G->>Q: semantic search (same scope, threshold)
+        Q-->>G: candidate + similarity
+        G->>G: validate: numbers, dates, negation, docs, params
     end
-    P-->>G: usage + finish reason
-    G->>D: update request (tokens, TTFT, latency, status)
-    G-->>C: event: usage, then done
+    alt cache hit
+        G-->>C: meta (cache hit, kind, similarity), replay, done
+    else cache miss
+        G->>G: span admission: slot, queue, or reject
+        G->>D: request row + user message
+        G->>M: completion stream
+        loop each token
+            M-->>G: delta
+            G-->>C: event: delta
+            G->>G: cancel flag / disconnect check
+        end
+        G->>D: tokens, TTFT, latency, cache provenance
+        G->>G: span provider_stream, metrics, trace finish
+        G-->>C: usage, done
+    end
 ```
 
-More detail: [docs/architecture.md](docs/architecture.md) and [docs/request-lifecycle.md](docs/request-lifecycle.md).
+More: [docs/architecture.md](docs/architecture.md), [docs/request-lifecycle.md](docs/request-lifecycle.md).
 
 ---
 
-## Providers
+## Stack and why
 
-Every backend implements one interface (`app/providers/base.py`): `health()`, `list_models()`, `stream()`. The gateway never imports a provider-specific type.
-
-| Provider | How it runs | Token accounting | Notes |
-| --- | --- | --- | --- |
-| `ollama` | HTTP to a local Ollama daemon | Measured (`prompt_eval_count`, `eval_count`) | Any model you have pulled |
-| `llamacpp` (inprocess) | Quantized GGUF inside the gateway process via llama-cpp-python | Completion tokens from the model's tokenizer; prompt estimated | No extra service, no network |
-| `llamacpp` (server) | OpenAI-compatible `/v1/chat/completions` from `llama-server` | Measured when the server reports usage | Also the path a vLLM endpoint would use in Phase 5 |
-| `simulation` | Deterministic template generator | Estimated | Always labelled `simulated: true` |
-
-**Selection and fallback.** `PROVIDER_CHAIN` is ordered. With `provider: "auto"` the gateway picks the first healthy provider. Naming a provider that is down falls through to the next healthy one, and the response reports `fallback_from`. Simulation is only used for fallback when `ALLOW_SIMULATION_FALLBACK=true`.
-
----
-
-## Streaming protocol
-
-`POST /api/v1/chat/stream` returns `text/event-stream`:
-
-| Event | Payload |
+| Choice | Why this and not the alternative |
 | --- | --- |
-| `meta` | `request_id`, `provider`, `provider_label`, `model`, `simulated`, `fallback_from`, `conversation_id`, generation params |
-| `delta` | `{ "text": "…" }` |
-| `usage` | `usage` (prompt/completion/total, `estimated`), `latency_ms`, `ttft_ms`, `tokens_per_second` |
-| `done` | `finish_reason`, `conversation_id` |
-| `cancelled` | partial `content`, `usage`, `latency_ms`, `ttft_ms` |
-| `error` | `{ code, message, details, request_id }` |
-
-The request id is also returned in the `X-Request-ID` response header and can be supplied by the client. `POST /api/v1/requests/{id}/cancel` sets a flag the generation loop checks between tokens: the provider stops, the partial answer is persisted, and the stream emits `cancelled`. Closing the browser tab does the same thing through a disconnect check.
-
-![Cancelled stream](docs/screenshots/playground-cancelled.png)
+| **FastAPI + Pydantic** | The request/response contract is the product here; Pydantic validates it and OpenAPI documents it for free. Django would bring an ORM and admin we do not need. |
+| **SQLAlchemy 2 async + Alembic** | SQLite on a laptop and Postgres in Compose from one schema, with migrations that are checked in CI. |
+| **llama.cpp** | It runs a real model on a CPU with no GPU and no daemon, and it exposes the knobs the laboratory measures (KV types, slots, speculation, prefill chunking). |
+| **Redis** | Exact cache and rate-limit counters need atomic ops and a TTL. A dict would lose state on restart and cannot be shared. |
+| **Qdrant** | Semantic cache needs ANN search with payload filters for tenant scope. Brute force is fine at test scale, not at cache scale. |
+| **MiniLM (`all-MiniLM-L6-v2`)** | 384 dimensions, 90 MB, CPU-fast. The cache compares short queries; a large embedder would cost more than the generation it saves. |
+| **scikit-learn / XGBoost** | The complexity classifier and latency predictor are tabular models on a few thousand rows. A neural net would not beat XGBoost here and would be harder to explain. |
+| **React + Vite + Tailwind + Recharts** | The dashboard's job is to show numbers honestly. Recharts draws from the API payload; nothing is mocked in the UI. |
+| **Hand-written Prometheus text** | Keeps the dependency list small, and the exposition is testable line by line. `prometheus_client` is a fine alternative if you prefer counters as objects. |
 
 ---
 
@@ -224,28 +297,29 @@ The request id is also returned in the `X-Request-ID` response header and can be
 | POST | `/api/v1/auth/register` | Create an account, returns a JWT |
 | POST | `/api/v1/auth/login` | Exchange credentials for a JWT |
 | GET | `/api/v1/auth/me` | Current user |
+| POST | `/api/v1/auth/keys` | Create an API key (returned once) |
+| GET | `/api/v1/auth/keys` | List your keys (prefixes only) |
+| DELETE | `/api/v1/auth/keys/{id}` | Revoke a key |
 | POST | `/api/v1/chat/completions` | Non-streaming completion |
-| POST | `/api/v1/chat/stream` | SSE completion |
+| POST | `/api/v1/chat/stream` | SSE completion with cancellation |
 | GET | `/api/v1/models` | Models available from healthy providers |
-| GET | `/api/v1/providers` | Providers with health and models |
-| GET | `/api/v1/providers/health` | Health only (cheap poll) |
-| GET | `/api/v1/requests` | Your request history |
-| GET | `/api/v1/requests/{id}` | One request |
+| GET | `/api/v1/providers`, `/providers/health` | Provider inventory and health |
+| GET | `/api/v1/requests`, `/requests/{id}` | Your request history |
 | POST | `/api/v1/requests/{id}/cancel` | Cancel an in-flight request |
-| GET | `/api/v1/conversations` | Your conversations |
-| GET | `/api/v1/conversations/{id}` | Conversation with messages |
+| GET | `/api/v1/conversations`, `/{id}` | Your conversations |
 | GET | `/api/v1/metrics` | Counters, latency percentiles, cache status |
-| GET | `/api/v1/cache/stats` | Honest Phase 1 cache status (`enabled: false`) |
-| GET | `/health`, `/ready` | Liveness, readiness (DB, Redis, providers) |
-| GET | `/metrics` | Prometheus text exposition |
-| POST | `/api/v1/benchmarks/runs` | Store a benchmark run the harness measured |
-| GET | `/api/v1/benchmarks/runs` | Your stored runs |
-| GET | `/api/v1/benchmarks/overview` | Runs plus the latest run per scenario |
-| GET | `/api/v1/benchmarks/runs/{id}` | One run with every concurrency level |
-| GET | `/api/v1/benchmarks/runs/{id}/csv` | One run as CSV |
-| DELETE | `/api/v1/benchmarks/runs/{id}` | Delete a run |
+| GET | `/api/v1/cache/stats`, `/config`, `/entries` | Cache state and invalidation |
+| GET | `/api/v1/router/...` | Complexity prediction and routing decisions |
+| GET | `/api/v1/scheduler/...` | Slots, queue, admission counters |
+| POST/GET/DELETE | `/api/v1/benchmarks/runs...` | Benchmark runs, CSV export |
+| POST/GET/DELETE | `/api/v1/lab/experiments...` | Laboratory experiments and trials |
+| POST/GET/DELETE | `/api/v1/evaluation/runs...` | Quality evaluation runs, results, CSV |
+| GET | `/api/v1/traces`, `/traces/{request_id}` | Per-request traces (own account) |
+| GET | `/api/v1/admin/users`, `/audit`, `/stats` | Admin only: accounts, audit trail, counts |
+| GET | `/health`, `/ready` | Liveness, readiness |
+| GET | `/metrics` | Prometheus exposition (token if `METRICS_TOKEN` is set) |
 
-Interactive docs: <http://localhost:8000/docs>.
+Interactive docs: <http://localhost:8000/docs>. Full reference: [docs/api.md](docs/api.md).
 
 Every error uses one shape:
 
@@ -257,145 +331,219 @@ Every error uses one shape:
 
 ---
 
-## Measured results
+## Database schema
 
-Real numbers from this repository's own runs, on the machine it was developed on: **1 vCPU, 2 GB RAM, no GPU**, Qwen2.5-0.5B-Instruct **Q4_K_M** GGUF, llama.cpp in-process.
+Nine tables, all reachable from one Alembic chain (`4376b8a8e6db` → `f7c2a9d4e610`).
 
-| Request | Prompt tokens | Completion tokens | TTFT | End-to-end | Tokens/s |
-| --- | --- | --- | --- | --- | --- |
-| "Say hello in five words." | 14 | 6 | 622 ms | 755 ms | 45.2 |
-| "What is 2+2? Answer briefly." | 18 | 7 | 187 ms | 340 ms | 45.9 |
-| "Explain in three sentences why a gateway caches responses." | 29 | 75 | 945 ms | 3.19 s | 33.4 |
+```mermaid
+erDiagram
+    users ||--o{ conversations : owns
+    users ||--o{ inference_requests : makes
+    users ||--o{ api_keys : holds
+    users ||--o{ audit_log : generates
+    users ||--o{ benchmark_runs : stores
+    users ||--o{ lab_experiments : stores
+    users ||--o{ evaluation_runs : stores
+    conversations ||--o{ messages : contains
+    benchmark_runs ||--o{ benchmark_measurements : has
+    lab_experiments ||--o{ lab_trials : has
+    evaluation_runs ||--o{ evaluation_results : has
+```
 
-What is measured: TTFT and end-to-end latency are wall-clock around the provider call; completion tokens come from the model's tokenizer; tokens/s is completion tokens divided by the decoding window. Prompt tokens on the llama.cpp path are estimated locally (the provider does not report them while streaming) and every API response flags that with `usage.estimated`.
-
-Cache measurements from the same machine, with Redis 7.2.5, Qdrant 1.12.4 and `all-MiniLM-L6-v2` running for real:
-
-| Request | Latency | Outcome |
-| --- | --- | --- |
-| first ask ("What is the capital of France?") | 1.9 s | miss, real generation |
-| identical repeat | 2.8 ms | exact hit |
-| paraphrase ("What's the capital city of France?") | 3.3 ms | semantic hit at 0.9567 |
-| "Refunds take 30 business days" after "...5 business days" | 0.5 s | refused: 0.9339, `numeric_mismatch` |
-| sensitive question | 2.0 s | bypassed (`sensitive`) |
-| time-sensitive question | 2.0 s | bypassed (`dynamic`) |
-
-A cache lookup costs about 8 ms on average including the embedding step.
-
-What is **not** claimed: no GPU numbers, no vLLM numbers, no throughput at concurrency (there is no scheduler yet, and a single 1 vCPU box says nothing about a server). First-token latency includes model load on the very first request after start.
+`inference_requests` is the audit trail of inference: provider, model, simulated flag, tokens, TTFT,
+latency, cache hit and kind, cache bypass reason, complexity, routing decision as JSON, admission decision,
+queue wait. Full column-by-column reference: [docs/database-schema.md](docs/database-schema.md).
 
 ---
 
-## Benchmarks
+## ML training workflows
 
-Phase 4 measures the gateway instead of describing it. Two sweeps, identical
-prompts and settings, differing only in `CACHE_ENABLED`, at submitted
-concurrency 1, 5, 10, 25, 50 and 100, with warm-up requests before every level:
+Two models are trained here, both from data produced on this machine.
+
+```bash
+make ml-data        # build the complexity dataset from five public corpora + authored cases
+make train-router   # compare logistic regression, random forest, XGBoost (± embeddings)
+make measure-latency  # measure real generations, resumable, on this box
+make train-latency  # fit the latency predictor on those measurements
+```
+
+**Complexity classifier.** 1,323 prompts from oasst1, Dolly-15k, GSM8K, MBPP and HumanEval plus 72 authored
+hard cases. Labels are synthetic from a documented weighted rubric, and every surface says so. XGBoost on
+tabular features won: held-out accuracy 0.969, macro-F1 0.963. On 48 prompts hand-labelled without the rubric,
+accuracy is 0.750 with complex recall 0.44: the model under-calls "complex", and that weakness is published
+rather than smoothed over.
+
+**Latency predictor.** 126 real generations measured on this box across prompt lengths, output budgets and
+concurrency 1-3, splits grouped by configuration. Test MAE 853 ms, R² 0.931. Every prediction ships with its
+measured error, and the router falls back to a labelled heuristic when the artifact is missing.
+
+More: [docs/ml-workflows.md](docs/ml-workflows.md).
+
+---
+
+## Benchmark methodology
+
+The harness is config-driven (`benchmarks/config/sweep.json`): warm-up before every level, a measured burst at
+each submitted concurrency, sampling of gateway RSS, system memory and the gateway's own active/queue counts
+once a second, and hard safety limits (per-request timeout, wall cap per level, error-rate abort, total request
+budget). It records TTFT, TPOT, end-to-end latency, P50/P95/P99, requests per second, generated tokens per
+second, active versus submitted concurrency, queue wait, cache hit rate, error rate and memory, plus the
+hardware, model, quantization, package versions, git commit and the exact env the gateway started with. A level
+the box cannot run is stored as a skipped row with a reason, never invented.
 
 ```bash
 benchmarks/run_sweep.sh cache_off
 benchmarks/run_sweep.sh cache_on
 ```
 
-The harness records TTFT, TPOT, end-to-end latency, P50/P95/P99, requests per
-second, generated tokens per second, active versus submitted concurrency, queue
-wait, cache hit rate, error rate and gateway memory, together with the hardware,
-model, quantization, package versions and the gateway's own scheduler and cache
-settings. Results land in `benchmarks/results/`, in the API, and on the
-Benchmark Laboratory page. Full method, numbers and caveats:
-[docs/benchmarks.md](docs/benchmarks.md).
+## Evaluation methodology
 
-Headline, measured on one vCPU with no GPU (Qwen2.5-0.5B-Instruct Q4_K_M, llama.cpp in-process):
+The evaluation harness (`eval/`) sends a fixed dataset to a real model, one fresh `llama-server` per
+configuration, prompt cache off, temperature 0. Each answer is scored by rule-based checks:
+`contains_all`, `regex_any`/`regex_none` (negation traps), `numeric` with tolerance, `json_schema` (type,
+required, properties, items, enum, min/maxItems), `json_value`, and `grounded` (required fact present, forbidden
+value absent). An item counts as correct only when every check passes. Semantic similarity is computed and
+reported separately, and is never used to decide correctness, because two answers can be 0.97 similar and
+disagree about a number.
 
-| Submitted concurrency | cache off: RPS / e2e p95 / TTFT p95 | cache on: RPS / e2e p95 / hit rate |
-|---|---|---|
-| 1 | 0.35 req/s / 2.88 s / 419 ms | 0.47 req/s / 2.86 s / 25% |
-| 5 | 0.35 req/s / 14.18 s / 11.72 s | 28.24 req/s / 242 ms / 100% |
-| 10 | 0.36 req/s / 26.75 s / 24.27 s | 27.42 req/s / 353 ms / 100% |
-| 25 | 0.36 req/s / 66.19 s / 63.70 s | 24.97 req/s / 993 ms / 100% |
-| 50 | 0.35 req/s / 135.29 s / 132.86 s | 25.52 req/s / 1.89 s / 100% |
-| 100 | 0.35 req/s / 270.48 s / 268.00 s | 21.23 req/s / 4.55 s / 100% |
+```bash
+python -m eval.run --configs q4_k_m,q8_0,fp16        # full run, resumable
+python -m eval.run --report-only --publish           # re-score and POST to a running gateway
+```
 
-Every level above is a measured run; the queue wait, active slot count and memory behind each number are in [docs/benchmarks.md](docs/benchmarks.md).
+---
 
+## Observability
+
+- **Prometheus** at `/metrics`: `inferscale_requests_total{provider,model,status,simulated}`,
+  `inferscale_request_errors_total{code}`, `inferscale_request_duration_seconds` (histogram),
+  `inferscale_ttft_seconds`, `inferscale_tpot_seconds`, `inferscale_active_requests`,
+  `inferscale_queue_depth`, `inferscale_tokens_total{direction}`, `inferscale_model_tokens_total`,
+  `inferscale_cache_events_total{outcome}` plus the shared cache counters, `inferscale_routing_decisions_total`,
+  `inferscale_provider_health{provider}`, `inferscale_scheduler_*`, `inferscale_build_info`.
+- **Grafana**: `infrastructure/grafana/dashboards/inferscale-gateway.json`, 13 panels, every query reading a
+  metric the gateway really exposes. Loaded by provisioning in `docker compose --profile observability up`.
+- **Traces**: one trace per request with spans for routing, cache lookup, admission, provider stream and
+  persistence, readable at `/api/v1/traces`. Bounded in-process buffer (`TRACE_BUFFER_SIZE`, default 500).
+- **Logs**: one JSON line per event with `request_id`, `user_id`, `trace_id`, `auth_method`.
+
+No GPU metrics exist because there is no GPU. There is no invented panel, no placeholder series.
+
+---
+
+## Security design
+
+- Passwords: SHA-256 pre-hash then bcrypt cost 12 (`bcrypt_sha256$…`). Legacy bcrypt hashes still verify and
+  upgrade on next login. A 100-character password and the same password truncated at 72 characters are
+  different credentials, which is the whole point.
+- Tokens: HS256 JWTs with `sub`, `exp`, `nbf`, `jti`, `type=access`; issuer optional and verified when set;
+  ephemeral key in development so tokens die at restart rather than fall back to a default secret.
+- API keys: `isk_…`, stored only as SHA-256 digests, shown once, revocable, expiring on request, rate limited
+  per key.
+- RBAC: `user` and `admin`; every admin route depends on `require_admin`; registration cannot mint an admin;
+  `BOOTSTRAP_ADMIN_EMAIL` promotes the first operator; an admin cannot disable or demote themselves.
+- Tenant isolation: every query is scoped to the authenticated user; another user's request, conversation,
+  benchmark, lab experiment or evaluation run returns 404. The cache partition is the user id, and
+  `CACHE_SHARE_ACROSS_USERS` is false by default.
+- Resource limits: message count and length, `MAX_INPUT_TOKENS`, bounded `MAX_OUTPUT_TOKENS`, request body cap
+  (413), bounded queues, per-user concurrency, ingestion bounds on every result-storing endpoint.
+- Audit: append-only `audit_log` with credential-shaped fields redacted before they are written.
+- Transport: explicit CORS allowlist, security headers on every response, `/metrics` behind a token when
+  configured, and production refuses to start with a short `SECRET_KEY` or an open metrics endpoint.
+
+Details and the reasoning, including what is *not* covered: [docs/security.md](docs/security.md).
+
+---
+
+## What InferScale implements, and what the inference libraries provide
+
+This distinction is the one interviewers ask about, so it is a table rather than a paragraph.
+
+| Mechanism | Who does it |
+| --- | --- |
+| Request auth, RBAC, API keys, audit | InferScale (`app/core/security.py`, `app/api/deps.py`, `app/core/audit.py`) |
+| Rate limiting | InferScale (`app/ratelimit/`) |
+| Exact cache, semantic cache, reuse guards | InferScale (`app/cache/`); embeddings by sentence-transformers, ANN by Qdrant |
+| Complexity classification, latency prediction, routing | InferScale (`app/routing/`, `ml/`) |
+| Admission control, queue, fairness, KV-cache fit estimate | InferScale (`app/scheduling/`) |
+| SSE framing, cancellation, token accounting | InferScale (`app/inference/`) |
+| Metrics, traces, audit | InferScale (`app/observability/`, `app/core/audit.py`) |
+| Benchmark and evaluation harnesses | InferScale (`benchmarks/`, `eval/`, `lab/`) |
+| Weight quantization (Q4_K_M, Q8_0, F16) | llama.cpp: InferScale selects the file and measures it |
+| KV cache quantization, slots, speculative decoding, prefill chunking, context shift | llama.cpp: InferScale sets the flags and measures them |
+| Continuous batching, PagedAttention, FlashAttention, prefix caching inside the engine | llama.cpp (and vLLM on the GPU path): InferScale documents them and, for prefix caching, measures the effect |
+| Prefix-aware routing across replicas | Not implemented: documented, with the reason |
+| GPU execution, tensor parallelism | Not available on this machine: vLLM adapter and notebooks exist, unexecuted |
+
+The full catalogue, including the 16 mechanisms the brief names and where each one lives, is generated from
+code into [docs/inference-internals.md](docs/inference-internals.md) and served at `/api/v1/lab/internals`.
+
+---
 
 ## Testing
 
 ```bash
-cd backend && python -m pytest        # 189 passed
+cd backend && python -m pytest        # 276 passed, 6 skipped (infra suite skips without Redis/Qdrant)
+PYTHONPATH=. python -m pytest eval/tests        # 19 passed
+PYTHONPATH=. python -m pytest benchmarks/tests  # 20 passed
 cd frontend && npx tsc -b && npm run build
-./scripts/smoke.sh                    # end-to-end against a running gateway
+./scripts/smoke.sh                              # end-to-end against a running gateway
 ```
 
-Covered: token estimation, password hashing and JWT edge cases (expired, forged, wrong key), rate limiter windows and Redis-failure fallback, SSE framing, simulation determinism and cancellation, metrics/percentiles, provider selection and fallback, auth flows and the error envelope, request validation, streaming event order, mid-stream cancellation with database state, per-user isolation, conversation persistence, fallback labelling.
-
-Phase 2 adds: canonical cache keys (every component that changes an answer changes the key), guard detection for sensitive and time-sensitive text, number/date/negation extraction, per-candidate validation with a named reason for every refusal, exact-cache storage/TTL/invalidation, counter arithmetic, embedder behaviour including the labelled fallback, 28 API-level cache tests (hits, guards, isolation, invalidation, streaming replay), and an infrastructure suite that runs against real Redis, real Qdrant and the real embedding model (it skips itself when they are absent).
-
-Integration tests use a `MockProvider` so they need no model. The numbers above come from separate runs against the real GGUF, and `scripts/smoke.sh` repeats that path against whatever provider the gateway has.
-
----
-
-## Security notes
-
-- Passwords hashed with bcrypt (cost 12); no default account and no seeded credentials.
-- JWTs signed HS256 with `SECRET_KEY`; in development an ephemeral key is generated and a warning logged, so tokens stop working after a restart rather than falling back to a built-in secret. `ENVIRONMENT=production` refuses to start without `SECRET_KEY`.
-- Rate limits per user (and per IP for register/login) via Redis, degrading to a local counter if Redis is unreachable instead of failing open.
-- Every query is scoped to the authenticated user; another user's request or conversation returns 404.
-- Input limits: message length, 200 messages, `MAX_INPUT_TOKENS`, `MAX_OUTPUT_TOKENS`, bounded `max_tokens`.
-- CORS is an explicit allowlist, not `*`.
-- `.env` is gitignored; `.env.example` contains placeholders only.
-
-Not implemented yet: refresh tokens, API keys, admin RBAC, audit log table, per-tenant quotas. Those belong to Phase 6 and are listed as such.
+Covered: token estimation, password hashing and JWT edge cases, API keys (create, use, revoke, isolation),
+RBAC and admin guards, audit redaction, body limits, security headers, metrics token, Prometheus exposition and
+histogram correctness, rate limiter windows and Redis-failure fallback, SSE framing, cancellation, cache keys
+and guards, semantic validation, routing and admission, benchmark harness arithmetic, evaluation scoring
+(every check type), dataset shape, report rendering, per-user isolation across every resource.
 
 ---
 
 ## Limitations (read before the interview)
 
-1. **The benchmark numbers describe one vCPU.** They are end-to-end for this machine, with the load generator sharing the only core, and they say nothing about server hardware. No GPU number exists because there is no GPU.
-2. **Metrics are per process.** With multiple replicas each exposes its own counters; Prometheus is the intended aggregator (the endpoint exists, the scrape config does not yet).
-3. **Prompt tokens on the in-process llama.cpp path are estimated.** Completion tokens are tokenizer-accurate.
-4. **Docker was not run in the build environment.** The Dockerfiles and Compose file are written against real base images and the app's actual start command, but they have not been built here. Native runs are verified.
-5. **The frontend ships no test suite yet** (type-check and production build pass). Browser tests are a Phase 6 item.
-6. **No per-token streaming timeout**; there is an overall provider timeout (`PROVIDER_TIMEOUT_SECONDS`).
+1. **Everything here describes one vCPU.** The benchmark numbers include the load generator sharing the only
+   core. They say nothing about server hardware, and no GPU number exists because there is no GPU.
+2. **The quality dataset is small and authored for this project.** 48 items make a regression signal, not a
+   leaderboard. One item moves accuracy by about two percentage points.
+3. **Rule-based scoring is strict about form.** A correct answer phrased unexpectedly is scored wrong; the
+   failure list exists so that can be inspected rather than hidden.
+4. **Metrics and traces are per process.** With several replicas each exposes its own numbers; Prometheus is
+   the aggregator, and traces are an in-process ring buffer, not distributed tracing.
+5. **Docker and the GitHub Actions workflow were not executed here.** No Docker daemon, no runner.
+6. **Prompt tokens on the in-process llama.cpp path are estimated**; completion tokens are tokenizer-accurate.
+7. **No refresh tokens and no per-tenant quotas.** Tokens are short-lived by configuration, and quotas are
+   per-user rate limits rather than billing tiers.
+8. **The semantic cache can still be wrong** in the ways embeddings are wrong. The guards catch numbers, dates,
+   negation, documents and parameter drift; they cannot catch a confident paraphrase of a false premise.
 
----
+## Future improvements
 
-## Project layout
-
-```
-backend/
-  app/
-    api/v1/        auth, chat, providers, requests, conversations, metrics
-    core/          config, logging, errors, security, middleware
-    database/      SQLAlchemy models and async session
-    inference/     orchestration, cancellation registry, SSE, token estimates
-    providers/     base interface, ollama, llama.cpp, simulation, registry
-    ratelimit/     Redis + memory limiter
-    observability/ in-process metrics and Prometheus text
-  migrations/      Alembic
-  tests/           unit + integration
-frontend/
-  src/pages/       Login, Overview, Playground, CacheAnalytics, ModelRouter, Scheduler, Benchmarks
-  src/lib/         typed API client, SSE reader, auth context
-  src/components/  layout, badges, stat cards, icons
-docs/              architecture, request lifecycle, interview notes
-scripts/           dev, smoke, model download
-docker-compose.yml, Makefile, .env.example
-```
-
-`benchmarks/` holds the Phase 4 harness (runner, Locust file, config, results).
-`ml/` holds the trained classifier and latency predictor with their training
-scripts. `notebooks/` and `infrastructure/` are still placeholders.
+- Distributed tracing (OpenTelemetry export) instead of the in-process buffer.
+- Per-tenant quotas and cost accounting on top of the existing token counters.
+- A second real model tier so routing changes the answer, not only the explanation.
+- Prefix-aware routing across replicas, once there is more than one replica.
+- A larger, externally reviewed evaluation set with human-labelled difficulty.
+- The GPU path actually executed, with the notebook results checked in.
 
 ---
 
 ## Documentation
 
-- [Architecture](docs/architecture.md) — components, data model, storage choices, concurrency and cancellation.
-- [Request lifecycle](docs/request-lifecycle.md) — one request, step by step, including failure paths.
-- [Caching](docs/caching.md) — keys, guards, semantic validation, invalidation, counters and measured results.
-- [Interview notes](docs/interview-notes.md) — the decisions and trade-offs behind the code, and what is library-provided versus written here.
+- [Architecture](docs/architecture.md) — components, data model, concurrency, cancellation.
+- [Request lifecycle](docs/request-lifecycle.md) — one request, stage by stage, including failure paths.
+- [API reference](docs/api.md) — every endpoint, auth, errors, examples.
+- [Database schema](docs/database-schema.md) — tables, columns, indexes, migration chain.
+- [Security](docs/security.md) — threat model, controls, what is not covered.
+- [Observability](docs/observability.md) — metrics, dashboard, traces, log fields.
+- [Caching](docs/caching.md) — keys, guards, semantic validation, invalidation, measured results.
+- [Routing](docs/routing.md), [Scheduling](docs/scheduling.md) — the decisions and their reasons.
+- [Benchmarks](docs/benchmarks.md) — method, numbers, caveats.
+- [Evaluation](docs/evaluation.md) — dataset, scoring rules, measured quality.
+- [Quantization](docs/quantization.md), [Inference optimization](docs/inference-optimization.md),
+  [Inference internals](docs/inference-internals.md) — what each mechanism is and who implements it.
+- [ML workflows](docs/ml-workflows.md) — dataset construction, training, metrics, weaknesses.
+- [Interview notes](docs/interview-notes.md) — decisions and trade-offs behind the code.
+- [Resume description](docs/resume.md) — a project entry that claims only verified work.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).

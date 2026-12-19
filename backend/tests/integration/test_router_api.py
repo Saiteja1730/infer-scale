@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-import app.main as main_module
 from fastapi.testclient import TestClient
 
+import app.main as main_module
 from app.main import create_app
 from app.providers.simulation import SimulationProvider
 from tests.conftest import make_settings

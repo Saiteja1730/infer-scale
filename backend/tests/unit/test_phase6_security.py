@@ -15,7 +15,6 @@ from app.core.security import (
 )
 from app.observability.tracing import TraceStore
 
-
 # --- password hashing -------------------------------------------------
 
 

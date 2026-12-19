@@ -152,3 +152,49 @@ benchmark configuration in `benchmarks/env/*.env`, read by the launcher, so the
 application and the tests are unaffected. And the sandbox restarted mid-sweep,
 which killed the gateway and lost the levels that had already run; the runner
 now writes the partial run after every level.
+
+---
+
+## Phase 6 decisions
+
+**Why rule-based scoring for quality, not an LLM judge.** A model grading a model is a measurement of
+agreement, not of truth. Two judges can agree and both be wrong, and the score cannot be audited afterwards.
+Rules can be read, argued with, and fixed when they are wrong, which is exactly what the failure list in
+`docs/evaluation.md` is for. The cost is that a correct answer phrased unexpectedly is scored wrong, so the
+harness prints the failures instead of hiding behind an average.
+
+**Why similarity is reported and never used.** Cosine similarity over sentence embeddings measures shared
+meaning. "The refund window is 14 days" and "the refund window is 30 days" sit at 0.97. That is fine for a
+cache, which has separate guards for numbers and dates, and fatal as a correctness verdict. Reporting both, side
+by side, is the honest version.
+
+**Why Q8 beat Q4 and F16 changed nothing.** At 0.5B parameters the model is not accurate enough for precision
+to be the limiting factor: the difference between 33 and 36 correct answers out of 48 is three items, and F16
+matches Q8 while costing 2.2× memory and 1.8× latency. The number that decides it is "seconds per correct
+answer", not tokens per second.
+
+**Why bcrypt-sha256 instead of just bcrypt.** bcrypt ignores input past 72 bytes. That is a real correctness
+bug in an authentication system, not a style preference: two long passphrases sharing their first 72 characters
+would authenticate each other. Pre-hashing with SHA-256 fixes it and keeps the bcrypt work factor; legacy hashes
+still verify and upgrade on the next login, so nobody is locked out.
+
+**Why API keys as well as JWTs.** A JWT is for a person in a browser. A script that runs for a month should not
+hold one, and a person should not paste their password into a script. Keys are hashed at rest, shown once,
+revocable, expiring, and rate limited per key, so a leak has a blast radius and a fix.
+
+**Why an append-only audit table instead of log lines.** Logs rotate and are not queryable by action. An
+operator asking "who changed this account's role last Tuesday" needs a row, not a grep. The table holds metadata
+and never message content, and credential-shaped fields are redacted before the row is written.
+
+**Why hand-written Prometheus text.** It keeps the dependency list small and makes the exposition testable line
+by line, including the cumulative-bucket rule and label escaping. `prometheus_client` would be a fine
+alternative; the trade is convenience against a smaller surface.
+
+**Why traces are an in-process ring buffer.** One process, one buffer, bounded and honest about what it drops.
+Claiming distributed tracing would be a lie; the span shape is deliberately close to OpenTelemetry so exporting
+later is a mapping rather than a rewrite.
+
+**What the run limit taught me about scope.** The build was done in time-boxed sessions, so every commit had to
+leave the repository in a runnable state: migrations applied, tests green, results stored, no half-written
+feature in the core path. That constraint is why the evaluation harness is resumable and why the report is
+generated from stored JSON rather than hand-written.

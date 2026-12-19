@@ -38,7 +38,6 @@ from app.observability.metrics import MetricsStore
 from app.observability.tracing import TraceStore, trace_store
 from app.providers.base import GenerationParams, Usage
 from app.providers.registry import Candidate, ProviderRegistry
-from app.routing.models import architecture_for
 from app.routing.router import ModelRouter, RoutingDecision
 from app.scheduling.admission import AdmissionRequest
 from app.scheduling.scheduler import RequestScheduler, SchedulerTicket

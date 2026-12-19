@@ -16,8 +16,10 @@ Every protected route depends on ``get_current_user``; the admin routes add
 
 from __future__ import annotations
 
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from typing import TYPE_CHECKING
 
 from fastapi import Depends, Request, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -40,6 +42,9 @@ from app.ratelimit.limiter import RateLimiter, RateLimitResult
 from app.routing.router import ModelRouter
 from app.scheduling.scheduler import RequestScheduler
 
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from app.core.audit import AuditLogger
+
 bearer_scheme = HTTPBearer(auto_error=False, description="JWT access token or isk_ API key")
 
 #: How often ``api_keys.last_used_at`` is refreshed. A write per request would
@@ -58,10 +63,10 @@ class Container:
     service: ChatService
     cache: CacheLayer | None = None
     redis_connected: bool = False
-    router: "ModelRouter | None" = None
-    scheduler: "RequestScheduler | None" = None
+    router: ModelRouter | None = None
+    scheduler: RequestScheduler | None = None
     traces: TraceStore | None = None
-    audit: object | None = None
+    audit: AuditLogger | None = None
 
 
 def get_container(request: Request) -> Container:
@@ -76,7 +81,7 @@ def get_trace_store(request: Request) -> TraceStore | None:
     return request.app.state.container.traces
 
 
-async def get_db(request: Request) -> AsyncSession:
+async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
     container: Container = request.app.state.container
     async with container.database.session_factory() as session:
         yield session
@@ -153,13 +158,13 @@ async def get_current_user_optional(
     if not user_id:
         raise UnauthorizedError("Token is missing a subject")
     async with container.database.session_factory() as session:
-        user = await session.get(User, user_id)
-    if user is None or not user.is_active:
+        jwt_user: User | None = await session.get(User, user_id)
+    if jwt_user is None or not jwt_user.is_active:
         raise UnauthorizedError("User no longer exists or is disabled")
     request.state.auth_method = "jwt"
-    user_id_var.set(user.id)
-    request.state.user_id = user.id
-    return user
+    user_id_var.set(jwt_user.id)
+    request.state.user_id = jwt_user.id
+    return jwt_user
 
 
 async def get_current_user(

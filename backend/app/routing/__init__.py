@@ -6,7 +6,7 @@ Every decision carries its own explanation; nothing is inferred silently.
 """
 
 from app.routing.complexity import ComplexityClassifier, ComplexityPrediction
-from app.routing.latency import LatencyPredictor, LatencyPrediction
+from app.routing.latency import LatencyPrediction, LatencyPredictor
 from app.routing.models import ModelArchitecture, architecture_for
 from app.routing.router import ModelRouter, RoutingDecision
 

@@ -9,13 +9,16 @@ from __future__ import annotations
 
 import secrets
 from functools import lru_cache
-from typing import Annotated, Literal
+from typing import Annotated, ClassVar, Literal
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    #: Process-wide random key used only when SECRET_KEY is unset in development.
+    _ephemeral_key: ClassVar[str] = ""
+
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
@@ -292,7 +295,7 @@ class Settings(BaseSettings):
 
 
 _EPHEMERAL_KEY = secrets.token_urlsafe(48)
-Settings._ephemeral_key = _EPHEMERAL_KEY  # type: ignore[attr-defined]
+Settings._ephemeral_key = _EPHEMERAL_KEY
 
 
 @lru_cache

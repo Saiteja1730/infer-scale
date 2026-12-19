@@ -8,42 +8,41 @@ the metrics the dashboard reads.
 from __future__ import annotations
 
 import time
-from pathlib import Path
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from pathlib import Path
 
 from fastapi import FastAPI, Request
-from sqlalchemy import select
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
+from sqlalchemy import select
 
 from app.api.deps import Container
 from app.api.v1.router import api_router
 from app.cache.embedding import build_embedder
 from app.cache.layer import build_cache_layer
-from app.core.config import Settings, get_settings
 from app.core.audit import AuditLogger
-from app.core.errors import register_exception_handlers
+from app.core.config import Settings, get_settings
+from app.core.errors import ServiceUnavailableError, UnauthorizedError, register_exception_handlers
 from app.core.logging import get_logger, setup_logging
 from app.core.middleware import (
     BodySizeLimitMiddleware,
     RequestContextMiddleware,
     SecurityHeadersMiddleware,
 )
-from app.observability.tracing import trace_store
-from app.core.errors import ServiceUnavailableError, UnauthorizedError
 from app.core.security import constant_time_equals
 from app.database.models import User
 from app.database.session import Database
 from app.inference.active import ActiveRequestRegistry
 from app.inference.service import ChatService
 from app.observability.metrics import MetricsStore
+from app.observability.tracing import trace_store
 from app.providers.base import ChatProvider, ProviderModel
-from app.providers.vllm import VLLMProvider
 from app.providers.llamacpp import LlamaCppInProcessProvider, LlamaCppServerProvider
 from app.providers.ollama import OllamaProvider
 from app.providers.registry import ProviderRegistry
 from app.providers.simulation import SimulationProvider
+from app.providers.vllm import VLLMProvider
 from app.ratelimit.limiter import RateLimiter
 from app.routing.complexity import ComplexityClassifier
 from app.routing.latency import LatencyPredictor

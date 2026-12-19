@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from app.routing.models import (
-    ASSUMED,
     SIMULATED,
     ModelArchitecture,
     architecture_for,

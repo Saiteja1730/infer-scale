@@ -100,3 +100,30 @@ multi-turn behaviour is unaffected.
 Errors and cancellations are never stored. A simulated answer is only stored
 when `CACHE_ALLOW_SIMULATED=true`, so a simulation cannot be served later as a
 real generation.
+
+---
+
+## Phase 6 additions to the lifecycle
+
+Two stages were added in front of everything else, and one wraps the whole request.
+
+**1. Transport guards.** `BodySizeLimitMiddleware` refuses a body over `MAX_REQUEST_BYTES` before the app
+parses it (413, with the standard envelope). `SecurityHeadersMiddleware` sets the response headers on the way
+out. `RequestContextMiddleware` assigns or reuses `X-Request-ID`, begins a trace, and logs exactly one
+`request_completed` line with the duration, the status, the trace id and how the caller authenticated.
+
+**2. Authentication and authorisation.** A JWT or an `isk_` API key resolves to a `User`. An API key is looked
+up by SHA-256 digest, checked for revocation and expiry, and its `last_used_at` is refreshed at most once a
+minute. Every protected route depends on `get_current_user`; admin routes add `require_admin`; a non-admin gets
+403. A failed login, a successful one, a key creation and a key revocation each write an audit row on their own
+session, so a later rollback cannot erase the record.
+
+**3. Trace spans.** Inside the request, `routing`, `cache_lookup`, `admission` and `provider_stream` each record
+a span with the decision they reached: which tier and why, whether the cache hit and why not, how long the
+request waited for a slot, and what the provider actually produced. The trace is readable at
+`/api/v1/traces/{request_id}` by the account that made the request, and nowhere else.
+
+Failure paths, in order of likelihood: 401 before anything else runs; 429 from the rate limiter before the
+cache is consulted; a cache refusal is not an error, it is a miss with a named reason; a queue timeout is a 503
+with `queue_timeout`; a provider failure after the stream opened arrives as an `error` event, not an HTTP status,
+because the headers are already sent.
