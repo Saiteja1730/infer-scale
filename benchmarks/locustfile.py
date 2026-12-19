@@ -151,6 +151,9 @@ class GatewayUser(HttpUser):
                             str((payload.get("error") or {}).get("code", "stream_error"))
                         )
                         return
+            # catch_response requires an explicit verdict: without it Locust
+            # drops the sample instead of recording it.
+            response.success()
         COUNTERS["tokens"] += tokens
         if cache_hit:
             COUNTERS["cache_hits"] += 1
