@@ -1,0 +1,29 @@
+# Prometheus scrape configuration for the InferScale gateway.
+#
+# The gateway exposes /metrics on the API port. Nothing here is a placeholder:
+# the job name and the target are the ones the gateway actually serves, and the
+# dashboard in infrastructure/grafana reads the same metric names.
+#
+# If METRICS_TOKEN is set on the gateway, uncomment authorization below and put
+# the same value in a file mounted at /etc/prometheus/metrics_token.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    deployment: local
+
+scrape_configs:
+  - job_name: inferscale-gateway
+    metrics_path: /metrics
+    scheme: http
+    static_configs:
+      - targets: ["backend:8000"]
+        labels:
+          service: inferscale-gateway
+    # authorization:
+    #   type: Bearer
+    #   credentials_file: /etc/prometheus/metrics_token
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

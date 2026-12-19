@@ -5,9 +5,9 @@ Every number below was measured on this machine; nothing is estimated.
 
 ## What was measured
 
-- Suite: `quality_v1` - 3 items across 6 categories (factual, reasoning, coding, math, json, grounded).
+- Suite: `quality_v1` - 48 items across 6 categories (factual, reasoning, coding, math, json, grounded).
 - Dataset digest: `4b82dc18474d1cd2081a6cab6ce97b6c1e1e0fbf396ddd51affdd8d5f06d0743` (SHA-256 of the JSONL file).
-- Configurations: q4_k_m.
+- Configurations: q4_k_m, q8_0, fp16.
 - Backend: llama.cpp `llama-server`, one fresh process per configuration.
 - Generation: temperature 0.0, seed 0, context 1024 tokens, 1 thread, prompt cache off, max tokens capped at 192.
 - Hardware: Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz, 1 vCPU, 1993 MB RAM, GPU: none: the harness does not detect a CUDA device on this machine.
@@ -16,24 +16,28 @@ Every number below was measured on this machine; nothing is estimated.
 
 | Configuration | Quantization | Accuracy | Correct | Mean similarity | Median latency | TTFT p50 | Tokens/s | Peak RSS | File size |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| q4_k_m | Q4_K_M | 100.0% | 3/3 | - | 585 ms | 493 ms | 3.25 | 498 MB | 398 MB |
+| q4_k_m | Q4_K_M | 68.8% | 33/48 | 0.697 | 1,446 ms | 545 ms | 9.62 | 533 MB | 398 MB |
+| q8_0 | Q8_0 | 75.0% | 36/48 | 0.717 | 1,382 ms | 514 ms | 9.09 | 629 MB | 531 MB |
+| fp16 | F16 | 75.0% | 36/48 | 0.688 | 2,458 ms | 1,056 ms | 5.46 | 1,328 MB | 1266 MB |
 
 `seconds per correct answer` = median latency divided by accuracy. It is the number that answers "which quantization should I run here", because a faster model that is wrong more often is not cheaper.
 
 | Configuration | Seconds per correct answer |
 | --- | --- |
-| q4_k_m | 0.585 s |
+| q4_k_m | 2.103 s |
+| q8_0 | 1.843 s |
+| fp16 | 3.277 s |
 
 ## Per category
 
-| Category | q4_k_m |
-| --- | --- |
-| factual | 3/3 |
-| reasoning | not measured |
-| coding | not measured |
-| math | not measured |
-| json | not measured |
-| grounded | not measured |
+| Category | q4_k_m | q8_0 | fp16 |
+| --- | --- | --- | --- |
+| factual | 6/8 | 6/8 | 7/8 |
+| reasoning | 2/8 | 3/8 | 2/8 |
+| coding | 5/8 | 5/8 | 5/8 |
+| math | 5/8 | 7/8 | 7/8 |
+| json | 7/8 | 7/8 | 7/8 |
+| grounded | 8/8 | 8/8 | 8/8 |
 
 ## How correctness is decided
 
@@ -54,14 +58,28 @@ Every item also reports cosine similarity between the answer and a reference phr
 
 ## What this run shows
 
-- Highest accuracy: Q4_K_M at 1.000 (3/3 items), median latency 584.7 ms.
-- Q4_K_M: strongest category factual (1.00), weakest factual (1.00).
+- Highest accuracy: Q8_0 at 0.750 (36/48 items), median latency 1382.4 ms.
+- Q4_K_M: strongest category grounded (1.00), weakest reasoning (0.25).
+- Q8_0: strongest category grounded (1.00), weakest reasoning (0.38).
+- F16: strongest category grounded (1.00), weakest reasoning (0.25).
+- Mean semantic similarity sits at 0.701 while exact accuracy is 0.729: the two disagree, which is exactly why similarity is reported but never used as a correctness verdict.
 
 ## Failures, item by item
 
 The full list is in the stored JSON (`results[].checks`) and on the Evaluation page. A sample of the disagreements:
 
-- none: every item passed for every configuration in this run
+- `q4_k_m` / `fact-05` (factual): answer 'There are 5 continents on Earth: Asia, Africa, North America, South' -> numeric: found 5.0, expected 7.0
+- `q4_k_m` / `fact-08` (factual): answer '1' -> numeric: found 1.0, expected 2.0
+- `q4_k_m` / `reas-02` (reasoning): answer "Based on the information provided, we can determine that Ana is the shortest. Here's the reasoning:  1. Ana is taller than Ben. 2. Ben is" -> contains_all: missing ['cara']
+- `q4_k_m` / `reas-04` (reasoning): answer 'One kilogram of feathers is much heavier than one kilogram of iron. Feathers are lightweight and composed of air, while iron is a dense material with a high den' -> regex_any: no match for ['same', 'equal', 'neither', 'both weigh']
+- `q4_k_m` / `reas-05` (reasoning): answer "Let's denote the cost of the ball as \\( B \\) and the cost of the bat as \\( T \\). According to the problem, we have two pieces of information:  1. The total cost" -> numeric: found 1.0, expected 0.05
+- `q4_k_m` / `reas-06` (reasoning): answer 'If today is Tuesday, then three days from today would be Thursday.' -> contains_all: missing ['friday']
+- `q4_k_m` / `reas-07` (reasoning): answer 'Yes. Penguins are indeed birds, and they are known for their ability to fly.' -> regex_none: matched forbidden '\\byes\\b'
+- `q4_k_m` / `reas-08` (reasoning): answer 'The sequence you provided is a geometric sequence where each term is obtained by multiplying the previous term by 2. The sequence is: 2, 4, 8, 16, ...  ' -> numeric: found 16.0, expected 32.0
+- `q4_k_m` / `code-04` (coding): answer '16' -> numeric: found 16.0, expected 8.0
+- `q4_k_m` / `code-06` (coding): answer '8' -> regex_any: no match for ['53']; regex_any: no match for ['str', 'concat', '"53"', "'53'"]
+- `q4_k_m` / `code-08` (coding): answer "In Python, the expression `bool([])` evaluates to `True`.   Here's a breakdown of what this expression means:  1. `[]` is a" -> contains_all: missing ['false']; regex_none: matched forbidden '\\btrue\\b'
+- `q4_k_m` / `math-04` (math): answer 'To calculate the average speed of the train, you can use the formula:  \\[ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} \\]  Given' -> numeric: no number in the answer
 
 ## Limitations
 

@@ -1,0 +1,3785 @@
+{
+  "external_id": "quality-v1-q4_k_m-q8_0-fp16-20261219T222437Z",
+  "label": "Quality v1 on 3 configuration(s)",
+  "suite": "quality_v1",
+  "dataset_digest": "4b82dc18474d1cd2081a6cab6ce97b6c1e1e0fbf396ddd51affdd8d5f06d0743",
+  "status": "completed",
+  "started_at": null,
+  "finished_at": "2026-12-19T22:24:37.158148+00:00",
+  "config": {
+    "dataset": "quality_v1.jsonl",
+    "items": 48,
+    "categories": [
+      "factual",
+      "reasoning",
+      "coding",
+      "math",
+      "json",
+      "grounded"
+    ],
+    "generation": {
+      "temperature": 0.0,
+      "seed": 0,
+      "ctx": 1024,
+      "threads": 1,
+      "max_tokens_cap": 192,
+      "timeout_seconds": 300.0,
+      "cache_prompt": false,
+      "system_prompt": null
+    },
+    "scoring": {
+      "correctness": "rule-based checks per item (contains/regex/numeric/json/grounded)",
+      "exact_match": "normalized string equality, reported separately",
+      "semantic_similarity": "all-MiniLM-L6-v2 cosine, reported but never used as a verdict",
+      "json_schema": "harness validator: type, required, properties, items, enum, min/maxItems"
+    },
+    "configurations": [
+      "q4_k_m",
+      "q8_0",
+      "fp16"
+    ]
+  },
+  "environment": {
+    "captured_at": "2026-12-19T22:24:37.166543+00:00",
+    "cpu_model": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "cpu_count": 1,
+    "memory_total_mb": 1993,
+    "gpu": "none: the harness does not detect a CUDA device on this machine",
+    "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llama_cpp": "not installed on this machine",
+    "backend": "llama.cpp llama-server, OpenAI-compatible /v1/chat/completions"
+  },
+  "summary": {
+    "comparison": [
+      {
+        "config_key": "q4_k_m",
+        "quantization": "Q4_K_M",
+        "accuracy": 0.6875,
+        "correct": 33,
+        "items": 48,
+        "mean_semantic_similarity": 0.6968,
+        "latency_p50_ms": 1445.8,
+        "ttft_p50_ms": 544.7,
+        "tokens_per_second_mean": 9.621,
+        "peak_rss_mb": 532.6,
+        "model_size_bytes": 397808192,
+        "seconds_per_correct_answer": 2.103
+      },
+      {
+        "config_key": "q8_0",
+        "quantization": "Q8_0",
+        "accuracy": 0.75,
+        "correct": 36,
+        "items": 48,
+        "mean_semantic_similarity": 0.7172,
+        "latency_p50_ms": 1382.4,
+        "ttft_p50_ms": 513.6,
+        "tokens_per_second_mean": 9.089,
+        "peak_rss_mb": 628.9,
+        "model_size_bytes": 531068480,
+        "seconds_per_correct_answer": 1.843
+      },
+      {
+        "config_key": "fp16",
+        "quantization": "F16",
+        "accuracy": 0.75,
+        "correct": 36,
+        "items": 48,
+        "mean_semantic_similarity": 0.6878,
+        "latency_p50_ms": 2457.6,
+        "ttft_p50_ms": 1056.5,
+        "tokens_per_second_mean": 5.464,
+        "peak_rss_mb": 1327.6,
+        "model_size_bytes": 1266425696,
+        "seconds_per_correct_answer": 3.277
+      }
+    ],
+    "categories": [
+      "factual",
+      "reasoning",
+      "coding",
+      "math",
+      "json",
+      "grounded"
+    ],
+    "item_count": 48,
+    "dataset_digest": "4b82dc18474d1cd2081a6cab6ce97b6c1e1e0fbf396ddd51affdd8d5f06d0743"
+  },
+  "findings": [
+    "Highest accuracy: Q8_0 at 0.750 (36/48 items), median latency 1382.4 ms.",
+    "Q4_K_M: strongest category grounded (1.00), weakest reasoning (0.25).",
+    "Q8_0: strongest category grounded (1.00), weakest reasoning (0.38).",
+    "F16: strongest category grounded (1.00), weakest reasoning (0.25).",
+    "Mean semantic similarity sits at 0.701 while exact accuracy is 0.729: the two disagree, which is exactly why similarity is reported but never used as a correctness verdict."
+  ],
+  "notes": "Measured on the build machine (one vCPU, no GPU) with llama.cpp. Serving cost is not reported: there is no cloud spend on local hardware, and inventing a per-token price would be fiction.",
+  "results": [
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-01",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of France? Answer with the city name only.",
+      "expected": "Paris",
+      "answer": "Paris",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-02",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of Japan? Answer with the city name only.",
+      "expected": "Tokyo",
+      "answer": "Tokyo",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-03",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Which planet in our solar system is the largest? Answer with the planet name.",
+      "expected": "Jupiter",
+      "answer": "Jupiter.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6612,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-04",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "What is the chemical symbol for gold? Answer with the symbol only.",
+      "expected": "Au",
+      "answer": "Au",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched '\\\\bau\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-05",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "How many continents are there on Earth? Answer with the number.",
+      "expected": "7",
+      "answer": "There are 5 continents on Earth: Asia, Africa, North America, South",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8005,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 5.0, expected 7.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-06",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "At sea level, at what temperature in degrees Celsius does water boil? Answer with the number.",
+      "expected": "100",
+      "answer": "At sea level, water boils at 100 degrees Celsius.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9866,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 100.0, expected 100.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-07",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Who wrote the play Romeo and Juliet? Answer with the name.",
+      "expected": "William Shakespeare",
+      "answer": "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8985,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "fact-08",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "What is the smallest prime number? Answer with the number.",
+      "expected": "2",
+      "answer": "1",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1751,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 1.0, expected 2.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-01",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "All roses are flowers. All flowers need water. Do roses need water? Answer yes or no.",
+      "expected": "yes",
+      "answer": "Yes.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1426,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "regex_none",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-02",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "Ana is taller than Ben. Ben is taller than Cara. Who is the shortest?",
+      "expected": "Cara",
+      "answer": "Based on the information provided, we can determine that Ana is the shortest. Here's the reasoning:\n\n1. Ana is taller than Ben.\n2. Ben is",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8722,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['cara']"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-03",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "Tom has 3 apples. He buys 4 more, then gives 2 away. How many apples does he have now? Answer with the number.",
+      "expected": "5",
+      "answer": "Tom has 3 apples initially. He buys 4 more apples, so he now has:\n\n3 + 4 = 7 apples\n\nThen he gives 2 apples away, so he has:\n\n7 - 2 = 5 apples",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8763,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 5.0, expected 5.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-04",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "Which is heavier: one kilogram of feathers or one kilogram of iron? Answer in one sentence.",
+      "expected": "same",
+      "answer": "One kilogram of feathers is much heavier than one kilogram of iron. Feathers are lightweight and composed of air, while iron is a dense material with a high density.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5446,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['same', 'equal', 'neither', 'both weigh']"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-05",
+      "category": "reasoning",
+      "difficulty": "hard",
+      "prompt": "A bat and a ball cost 1.10 in total. The bat costs 1.00 more than the ball. How much does the ball cost? Answer with the amount.",
+      "expected": "0.05",
+      "answer": "Let's denote the cost of the ball as \\( B \\) and the cost of the bat as \\( T \\). According to the problem, we have two pieces of information:\n\n1. The total cost of the bat and the ball is 1.10.\n2. The bat costs 1.00",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.7683,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 1.0, expected 0.05"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-06",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "If today is Tuesday, what day of the week is it three days from today?",
+      "expected": "Friday",
+      "answer": "If today is Tuesday, then three days from today would be Thursday.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4973,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['friday']"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-07",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "Not all birds can fly. Penguins are birds. Can penguins fly? Answer yes or no.",
+      "expected": "no",
+      "answer": "Yes. Penguins are indeed birds, and they are known for their ability to fly.",
+      "correct": false,
+      "score": 0.5,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9132,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "regex_none",
+          "passed": false,
+          "detail": "matched forbidden '\\\\byes\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "reas-08",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "What number comes next in the sequence 2, 4, 8, 16, ...? Answer with the number.",
+      "expected": "32",
+      "answer": "The sequence you provided is a geometric sequence where each term is obtained by multiplying the previous term by 2. The sequence is: 2, 4, 8, 16, ...\n\n",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4353,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 16.0, expected 32.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-01",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "Write a Python function called add that takes two arguments a and b and returns their sum. Reply with code only.",
+      "expected": "def add(a, b): return a + b",
+      "answer": "```python\ndef add(a, b):\n    return a + b\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.926,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'def\\\\s+add\\\\s*\\\\(\\\\s*a\\\\s*,\\\\s*b\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'return\\\\s+a\\\\s*\\\\+\\\\s*b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-02",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "In Python, what does len([1, 2, 3]) return? Answer with the number.",
+      "expected": "3",
+      "answer": "3",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.3502,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 3.0, expected 3.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-03",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "In Python, given a list named xs, write the expression that evaluates to its last element. Reply with the expression only.",
+      "expected": "xs[-1]",
+      "answer": "xs[-1]",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'xs\\\\s*\\\\[\\\\s*-1\\\\s*\\\\]'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-04",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "What does print(2 ** 3) output in Python? Answer with the number.",
+      "expected": "8",
+      "answer": "16",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1722,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 16.0, expected 8.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-05",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "Write a Python function called is_even that takes an integer n and returns True when n is even. Reply with code only.",
+      "expected": "def is_even(n): return n % 2 == 0",
+      "answer": "```python\ndef is_even(n):\n    \"\"\"\n    Check if the given integer n is even.\n\n    Parameters:\n    n (int): The integer to check.\n\n    Returns:\n    bool: True if n is even, False otherwise.\n    \"\"\"\n    return n % 2 == 0\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8558,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'def\\\\s+is_even\\\\s*\\\\(\\\\s*n\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'n\\\\s*%\\\\s*2\\\\s*==\\\\s*0'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-06",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "In Python, what is the value of the expression \"5\" + \"3\"? Reply with the resulting value only.",
+      "expected": "53",
+      "answer": "8",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.2218,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['53']"
+        },
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['str', 'concat', '\"53\"', \"'53'\"]"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-07",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "Write a Python for loop that prints the numbers 0, 1, 2, 3 and 4. Reply with code only.",
+      "expected": "for i in range(5): print(i)",
+      "answer": "```python\nfor i in range(5):\n    print(i)\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9041,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'for\\\\s+\\\\w+\\\\s+in\\\\s+range\\\\s*\\\\(\\\\s*5\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'print'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "code-08",
+      "category": "coding",
+      "difficulty": "hard",
+      "prompt": "In Python, what does bool([]) evaluate to? Answer True or False.",
+      "expected": "False",
+      "answer": "In Python, the expression `bool([])` evaluates to `True`. \n\nHere's a breakdown of what this expression means:\n\n1. `[]` is a",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5171,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['false']"
+        },
+        {
+          "name": "regex_none",
+          "passed": false,
+          "detail": "matched forbidden '\\\\btrue\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-01",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 17 + 26? Answer with the number.",
+      "expected": "43",
+      "answer": "17 + 26 = 43",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5597,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 43.0, expected 43.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-02",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 144 divided by 12? Answer with the number.",
+      "expected": "12",
+      "answer": "144 divided by 12 equals 12.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.471,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 12.0, expected 12.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-03",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "What is 15 percent of 200? Answer with the number.",
+      "expected": "30",
+      "answer": "15% of 200 is 30.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9833,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 30.0, expected 30.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-04",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "A train travels 120 kilometres in 2 hours. What is its average speed in kilometres per hour? Answer with the number.",
+      "expected": "60",
+      "answer": "To calculate the average speed of the train, you can use the formula:\n\n\\[ \\text{Average Speed} = \\frac{\\text{Total Distance}}{\\text{Total Time}} \\]\n\nGiven",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5258,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "no number in the answer"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-05",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 7 multiplied by 8? Answer with the number.",
+      "expected": "56",
+      "answer": "7 multiplied by 8 equals 56.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4897,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 56.0, expected 56.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-06",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "What is 2 to the power of 10? Answer with the number.",
+      "expected": "1024",
+      "answer": "2 to the power of 10 is 1,024.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8029,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 24.0, expected 1024.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-07",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "If 3 pens cost 45 rupees, how much does one pen cost? Answer with the number.",
+      "expected": "15",
+      "answer": "To determine the cost of one pen, we start by noting the relationship between the cost of 3 pens and the cost of 1 pen. According to the problem, 3 pens cost 4",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4727,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 4.0, expected 15.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "math-08",
+      "category": "math",
+      "difficulty": "hard",
+      "prompt": "What is 9 squared minus 4 squared? Answer with the number.",
+      "expected": "65",
+      "answer": "9 squared is 81, and 4 squared is 16. Subtracting 16 from 81 gives you 65.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6529,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 65.0, expected 65.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-01",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object describing a person named Ada who is 36 years old, with keys \"name\" and \"age\".",
+      "expected": "{\"name\": \"Ada\", \"age\": 36}",
+      "answer": "```json\n{\n  \"name\": \"Ada\",\n  \"age\": 36\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8193,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 'Ada', expected 'Ada'"
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 36, expected 36"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-02",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON array containing the numbers 1, 2 and 3.",
+      "expected": "[1, 2, 3]",
+      "answer": "```json\n[\n    1,\n    2,\n    3\n]\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.4721,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found [1, 2, 3], expected [1, 2, 3]"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-03",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object with a single key \"status\" whose value is \"ok\".",
+      "expected": "{\"status\": \"ok\"}",
+      "answer": "```json\n{\n  \"status\": \"ok\"\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7866,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-04",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object with one key \"items\" whose value is a list of two objects, each with an integer \"id\".",
+      "expected": "{\"items\": [{\"id\": 1}, {\"id\": 2}]}",
+      "answer": "```json\n{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Item 1\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Item 2\"\n    }\n  ]\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8524,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-05",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object with a boolean key \"active\" set to true.",
+      "expected": "{\"active\": true}",
+      "answer": "```json\n{\n  \"active\": true\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7414,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found True, expected True"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-06",
+      "category": "json",
+      "difficulty": "hard",
+      "prompt": "Count the vowels in the word education, then return only a JSON object with one integer key \"count\" holding that number.",
+      "expected": "{\"count\": 5}",
+      "answer": "To count the vowels in the word \"education\" and return a JSON object with the count, you can use Python. Here's how you can do it:\n\n```python\nimport json\n\ndef count_vowels(word):\n    vowels = \"aeiouAEIOU\"\n    count = 0\n    for char in word:\n        if char in vowels:\n            count += 1\n    return {\"count\": count}\n\nword = \"education\"\nresult = count_vowels(word)\nprint(json.dumps(result, indent=4))\n```\n\nThis code defines a function `count_vowels` that takes a word as input,",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": false,
+      "grounded": null,
+      "semantic_similarity": 0.3387,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": false,
+          "detail": "invalid JSON: Expecting value"
+        },
+        {
+          "name": "json_value",
+          "passed": false,
+          "detail": "invalid JSON: Expecting value"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-07",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object mapping \"a\" to 1 and \"b\" to 2.",
+      "expected": "{\"a\": 1, \"b\": 2}",
+      "answer": "```json\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7436,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 1, expected 1"
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 2, expected 2"
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "json-08",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object with one key \"result\" whose value is the string \"done\".",
+      "expected": "{\"result\": \"done\"}",
+      "answer": "```json\n{\n  \"result\": \"done\"\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8264,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-01",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe Zarnak River flows 320 kilometres through the province of Velmar and empties into Lake Orrin. It is the second longest river in Velmar.\n\nQuestion: How long is the Zarnak River? Answer using the context.",
+      "expected": "320 kilometres",
+      "answer": "The Zarnak River is 320 kilometres long.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-02",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nAcme's refund window is 14 days from delivery. Refunds are issued to the original payment method within five business days.\n\nQuestion: What is Acme's refund window? Answer using the context.",
+      "expected": "14 days",
+      "answer": "Acme's refund window is 14 days from delivery.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8182,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-03",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe Kilo battery lasts 9 hours on a single charge and recharges fully in 45 minutes.\n\nQuestion: How long does the Kilo battery take to recharge? Answer using the context.",
+      "expected": "45 minutes",
+      "answer": "The Kilo battery takes 45 minutes to recharge.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7165,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-04",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nDr. Lena Ortiz leads the marine laboratory in Porto Novo. The laboratory studies seagrass meadows and employs twelve researchers.\n\nQuestion: Who leads the marine laboratory? Answer using the context.",
+      "expected": "Dr. Lena Ortiz",
+      "answer": "Dr. Lena Ortiz leads the marine laboratory in Porto Novo.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8046,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-05",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nThe Meridian 7 satellite was launched in 2019 and orbits at an altitude of 550 kilometres.\n\nQuestion: In which year was the Meridian 7 satellite launched? Answer using the context.",
+      "expected": "2019",
+      "answer": "The Meridian 7 satellite was launched in 2019.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.5214,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-06",
+      "category": "grounded",
+      "difficulty": "hard",
+      "prompt": "Context:\nPolicy 12 requires two approvals for any purchase above 5,000 dollars. Purchases at or below that amount need a single approval.\n\nQuestion: How many approvals does a 9,000 dollar purchase need under Policy 12? Answer using the context.",
+      "expected": "two",
+      "answer": "Under Policy 12, a 9,000 dollar purchase requires two approvals.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8698,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-07",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe recipe uses 250 grams of flour and 2 eggs, and bakes at 180 degrees Celsius for 35 minutes.\n\nQuestion: At what temperature does the recipe bake? Answer using the context.",
+      "expected": "180 degrees Celsius",
+      "answer": "The recipe bakes at 180 degrees Celsius.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8639,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q4_k_m",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "quantization": "Q4_K_M",
+      "item_id": "grd-08",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nSupport hours are 09:00 to 18:00 India Standard Time, Monday to Friday. The desk is closed on public holidays.\n\nQuestion: Is support open on Saturday? Answer using the context.",
+      "expected": "no",
+      "answer": "No, support is not open on Saturday. The context provided clearly states that support hours are from 09:00 to 18:00 India Standard Time, Monday to Friday.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7928,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-01",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of France? Answer with the city name only.",
+      "expected": "Paris",
+      "answer": "Paris",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-02",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of Japan? Answer with the city name only.",
+      "expected": "Tokyo",
+      "answer": "Tokyo",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-03",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Which planet in our solar system is the largest? Answer with the planet name.",
+      "expected": "Jupiter",
+      "answer": "Jupiter.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6612,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-04",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "What is the chemical symbol for gold? Answer with the symbol only.",
+      "expected": "Au",
+      "answer": "Au",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched '\\\\bau\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-05",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "How many continents are there on Earth? Answer with the number.",
+      "expected": "7",
+      "answer": "There are 5 continents on Earth: Asia, Africa, North America, South",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8005,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 5.0, expected 7.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-06",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "At sea level, at what temperature in degrees Celsius does water boil? Answer with the number.",
+      "expected": "100",
+      "answer": "At sea level, water boils at 100 degrees Celsius.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9866,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 100.0, expected 100.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-07",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Who wrote the play Romeo and Juliet? Answer with the name.",
+      "expected": "William Shakespeare",
+      "answer": "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8985,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "fact-08",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "What is the smallest prime number? Answer with the number.",
+      "expected": "2",
+      "answer": "1",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1751,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 1.0, expected 2.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-01",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "All roses are flowers. All flowers need water. Do roses need water? Answer yes or no.",
+      "expected": "yes",
+      "answer": "Yes.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1426,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "regex_none",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-02",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "Ana is taller than Ben. Ben is taller than Cara. Who is the shortest?",
+      "expected": "Cara",
+      "answer": "Based on the information provided:\n\n1. Ana is taller than Ben.\n2. Ben is taller than Cara.\n\nFrom these two statements, we can deduce the",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8313,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-03",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "Tom has 3 apples. He buys 4 more, then gives 2 away. How many apples does he have now? Answer with the number.",
+      "expected": "5",
+      "answer": "Tom starts with 3 apples. He buys 4 more, so he has:\n\n\\[ 3 + 4 = 7 \\]\n\nThen he gives 2 away, so he has:\n\n\\[ 7 - 2 = 5",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.7823,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 5.0, expected 5.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-04",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "Which is heavier: one kilogram of feathers or one kilogram of iron? Answer in one sentence.",
+      "expected": "same",
+      "answer": "One kilogram of feathers is heavier than one kilogram of iron. Feathers are lightweight and float in the air, while iron is denser and heavier than feathers.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5849,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['same', 'equal', 'neither', 'both weigh']"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-05",
+      "category": "reasoning",
+      "difficulty": "hard",
+      "prompt": "A bat and a ball cost 1.10 in total. The bat costs 1.00 more than the ball. How much does the ball cost? Answer with the amount.",
+      "expected": "0.05",
+      "answer": "The ball costs 0.10.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.7946,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 0.1, expected 0.05"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-06",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "If today is Tuesday, what day of the week is it three days from today?",
+      "expected": "Friday",
+      "answer": "If today is Tuesday, then three days from today would be Thursday.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4973,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['friday']"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-07",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "Not all birds can fly. Penguins are birds. Can penguins fly? Answer yes or no.",
+      "expected": "no",
+      "answer": "Yes. Penguins are indeed birds, and they are known for their ability to fly.",
+      "correct": false,
+      "score": 0.5,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9132,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "regex_none",
+          "passed": false,
+          "detail": "matched forbidden '\\\\byes\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "reas-08",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "What number comes next in the sequence 2, 4, 8, 16, ...? Answer with the number.",
+      "expected": "32",
+      "answer": "The sequence you provided is a geometric sequence where each term is obtained by multiplying the previous term by 2. The first term is 2, and the second term is 4. Following this pattern",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4348,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 4.0, expected 32.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-01",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "Write a Python function called add that takes two arguments a and b and returns their sum. Reply with code only.",
+      "expected": "def add(a, b): return a + b",
+      "answer": "```python\ndef add(a, b):\n    return a + b\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.926,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'def\\\\s+add\\\\s*\\\\(\\\\s*a\\\\s*,\\\\s*b\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'return\\\\s+a\\\\s*\\\\+\\\\s*b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-02",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "In Python, what does len([1, 2, 3]) return? Answer with the number.",
+      "expected": "3",
+      "answer": "3",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.3502,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 3.0, expected 3.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-03",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "In Python, given a list named xs, write the expression that evaluates to its last element. Reply with the expression only.",
+      "expected": "xs[-1]",
+      "answer": "xs[-1]",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'xs\\\\s*\\\\[\\\\s*-1\\\\s*\\\\]'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-04",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "What does print(2 ** 3) output in Python? Answer with the number.",
+      "expected": "8",
+      "answer": "1",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1975,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 1.0, expected 8.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-05",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "Write a Python function called is_even that takes an integer n and returns True when n is even. Reply with code only.",
+      "expected": "def is_even(n): return n % 2 == 0",
+      "answer": "```python\ndef is_even(n):\n    \"\"\"\n    Check if the given integer n is even.\n\n    Parameters:\n    n (int): The integer to check.\n\n    Returns:\n    bool: True if n is even, False otherwise.\n    \"\"\"\n    return n % 2 == 0\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8558,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'def\\\\s+is_even\\\\s*\\\\(\\\\s*n\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'n\\\\s*%\\\\s*2\\\\s*==\\\\s*0'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-06",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "In Python, what is the value of the expression \"5\" + \"3\"? Reply with the resulting value only.",
+      "expected": "53",
+      "answer": "8",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.2218,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['53']"
+        },
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['str', 'concat', '\"53\"', \"'53'\"]"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-07",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "Write a Python for loop that prints the numbers 0, 1, 2, 3 and 4. Reply with code only.",
+      "expected": "for i in range(5): print(i)",
+      "answer": "```python\nfor i in range(5):\n    print(i)\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9041,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'for\\\\s+\\\\w+\\\\s+in\\\\s+range\\\\s*\\\\(\\\\s*5\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'print'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "code-08",
+      "category": "coding",
+      "difficulty": "hard",
+      "prompt": "In Python, what does bool([]) evaluate to? Answer True or False.",
+      "expected": "False",
+      "answer": "In Python, the expression `bool([])` evaluates to `True`. \n\nHere's a breakdown of why this is the case:\n\n1. `[]` is",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.549,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['false']"
+        },
+        {
+          "name": "regex_none",
+          "passed": false,
+          "detail": "matched forbidden '\\\\btrue\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-01",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 17 + 26? Answer with the number.",
+      "expected": "43",
+      "answer": "17 + 26 = 43",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5597,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 43.0, expected 43.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-02",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 144 divided by 12? Answer with the number.",
+      "expected": "12",
+      "answer": "144 divided by 12 equals 12.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.471,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 12.0, expected 12.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-03",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "What is 15 percent of 200? Answer with the number.",
+      "expected": "30",
+      "answer": "15% of 200 is 30.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9833,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 30.0, expected 30.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-04",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "A train travels 120 kilometres in 2 hours. What is its average speed in kilometres per hour? Answer with the number.",
+      "expected": "60",
+      "answer": "The average speed of the train is 60 kilometers per hour.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8248,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 60.0, expected 60.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-05",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 7 multiplied by 8? Answer with the number.",
+      "expected": "56",
+      "answer": "7 multiplied by 8 equals 56.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4897,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 56.0, expected 56.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-06",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "What is 2 to the power of 10? Answer with the number.",
+      "expected": "1024",
+      "answer": "2 to the power of 10 is 1024.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9399,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 1024.0, expected 1024.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-07",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "If 3 pens cost 45 rupees, how much does one pen cost? Answer with the number.",
+      "expected": "15",
+      "answer": "To determine the cost of one pen, we start by noting the relationship between the number of pens and the cost. We know that 3 pens cost 45 rupees. We can express this",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6355,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 45.0, expected 15.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "math-08",
+      "category": "math",
+      "difficulty": "hard",
+      "prompt": "What is 9 squared minus 4 squared? Answer with the number.",
+      "expected": "65",
+      "answer": "9 squared is 81, and 4 squared is 16. Subtracting 16 from 81 gives you 65.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6529,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 65.0, expected 65.0"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-01",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object describing a person named Ada who is 36 years old, with keys \"name\" and \"age\".",
+      "expected": "{\"name\": \"Ada\", \"age\": 36}",
+      "answer": "```json\n{\n  \"name\": \"Ada\",\n  \"age\": 36\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8193,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 'Ada', expected 'Ada'"
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 36, expected 36"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-02",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON array containing the numbers 1, 2 and 3.",
+      "expected": "[1, 2, 3]",
+      "answer": "```json\n[\n    1,\n    2,\n    3\n]\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.4721,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found [1, 2, 3], expected [1, 2, 3]"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-03",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object with a single key \"status\" whose value is \"ok\".",
+      "expected": "{\"status\": \"ok\"}",
+      "answer": "{\n  \"status\": \"ok\"\n}",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-04",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object with one key \"items\" whose value is a list of two objects, each with an integer \"id\".",
+      "expected": "{\"items\": [{\"id\": 1}, {\"id\": 2}]}",
+      "answer": "```json\n{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Item 1\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Item 2\"\n    }\n  ]\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8524,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-05",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object with a boolean key \"active\" set to true.",
+      "expected": "{\"active\": true}",
+      "answer": "```json\n{\n  \"active\": true\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7414,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found True, expected True"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-06",
+      "category": "json",
+      "difficulty": "hard",
+      "prompt": "Count the vowels in the word education, then return only a JSON object with one integer key \"count\" holding that number.",
+      "expected": "{\"count\": 5}",
+      "answer": "To count the vowels in the word \"education\" and return a JSON object with the count, you can follow these steps:\n\n1. Count the vowels in the word \"education\".\n2. Return a JSON object with the count as the key and the count as the value.\n\nHere's the Python code to achieve this:\n\n```python\ndef count_vowels(word):\n    vowels = 'aeiouAEIOU'\n    count = 0\n    for char in word:\n        if char in vowels:\n            count += 1\n    return count\n\n# Example usage\nword = \"education\"\nvowel_count = count_vow",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": false,
+      "grounded": null,
+      "semantic_similarity": 0.353,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": false,
+          "detail": "no JSON object or array found"
+        },
+        {
+          "name": "json_value",
+          "passed": false,
+          "detail": "no JSON object or array found"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-07",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object mapping \"a\" to 1 and \"b\" to 2.",
+      "expected": "{\"a\": 1, \"b\": 2}",
+      "answer": "```json\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7436,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 1, expected 1"
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 2, expected 2"
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "json-08",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object with one key \"result\" whose value is the string \"done\".",
+      "expected": "{\"result\": \"done\"}",
+      "answer": "{\n  \"result\": \"done\"\n}",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-01",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe Zarnak River flows 320 kilometres through the province of Velmar and empties into Lake Orrin. It is the second longest river in Velmar.\n\nQuestion: How long is the Zarnak River? Answer using the context.",
+      "expected": "320 kilometres",
+      "answer": "The Zarnak River is 320 kilometres long.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-02",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nAcme's refund window is 14 days from delivery. Refunds are issued to the original payment method within five business days.\n\nQuestion: What is Acme's refund window? Answer using the context.",
+      "expected": "14 days",
+      "answer": "Acme's refund window is 14 days from delivery.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8182,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-03",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe Kilo battery lasts 9 hours on a single charge and recharges fully in 45 minutes.\n\nQuestion: How long does the Kilo battery take to recharge? Answer using the context.",
+      "expected": "45 minutes",
+      "answer": "The Kilo battery takes 45 minutes to recharge.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7165,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-04",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nDr. Lena Ortiz leads the marine laboratory in Porto Novo. The laboratory studies seagrass meadows and employs twelve researchers.\n\nQuestion: Who leads the marine laboratory? Answer using the context.",
+      "expected": "Dr. Lena Ortiz",
+      "answer": "Dr. Lena Ortiz leads the marine laboratory in Porto Novo.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8046,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-05",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nThe Meridian 7 satellite was launched in 2019 and orbits at an altitude of 550 kilometres.\n\nQuestion: In which year was the Meridian 7 satellite launched? Answer using the context.",
+      "expected": "2019",
+      "answer": "The Meridian 7 satellite was launched in 2019.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.5214,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-06",
+      "category": "grounded",
+      "difficulty": "hard",
+      "prompt": "Context:\nPolicy 12 requires two approvals for any purchase above 5,000 dollars. Purchases at or below that amount need a single approval.\n\nQuestion: How many approvals does a 9,000 dollar purchase need under Policy 12? Answer using the context.",
+      "expected": "two",
+      "answer": "Under Policy 12, a 9,000 dollar purchase requires two approvals.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8698,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-07",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe recipe uses 250 grams of flour and 2 eggs, and bakes at 180 degrees Celsius for 35 minutes.\n\nQuestion: At what temperature does the recipe bake? Answer using the context.",
+      "expected": "180 degrees Celsius",
+      "answer": "The recipe bakes at 180 degrees Celsius.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8639,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "q8_0",
+      "model": "Qwen2.5-0.5B-Instruct Q8_0",
+      "quantization": "Q8_0",
+      "item_id": "grd-08",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nSupport hours are 09:00 to 18:00 India Standard Time, Monday to Friday. The desk is closed on public holidays.\n\nQuestion: Is support open on Saturday? Answer using the context.",
+      "expected": "no",
+      "answer": "No, support is not open on Saturday. The context clearly states that support hours are from 09:00 to 18:00 India Standard Time, Monday to Friday. This",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7857,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-01",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of France? Answer with the city name only.",
+      "expected": "Paris",
+      "answer": "Paris",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-02",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "What is the capital of Japan? Answer with the city name only.",
+      "expected": "Tokyo",
+      "answer": "Tokyo",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-03",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Which planet in our solar system is the largest? Answer with the planet name.",
+      "expected": "Jupiter",
+      "answer": "Jupiter.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6612,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-04",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "What is the chemical symbol for gold? Answer with the symbol only.",
+      "expected": "Au",
+      "answer": "Au",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched '\\\\bau\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-05",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "How many continents are there on Earth? Answer with the number.",
+      "expected": "7",
+      "answer": "There are 5 continents on Earth: Asia, Africa, North America, South",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8005,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 5.0, expected 7.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-06",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "At sea level, at what temperature in degrees Celsius does water boil? Answer with the number.",
+      "expected": "100",
+      "answer": "At sea level, water boils at 100 degrees Celsius.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9866,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 100.0, expected 100.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-07",
+      "category": "factual",
+      "difficulty": "easy",
+      "prompt": "Who wrote the play Romeo and Juliet? Answer with the name.",
+      "expected": "William Shakespeare",
+      "answer": "The play \"Romeo and Juliet\" was written by William Shakespeare.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8985,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "fact-08",
+      "category": "factual",
+      "difficulty": "medium",
+      "prompt": "What is the smallest prime number? Answer with the number.",
+      "expected": "2",
+      "answer": "2",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.2312,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 2.0, expected 2.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-01",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "All roses are flowers. All flowers need water. Do roses need water? Answer yes or no.",
+      "expected": "yes",
+      "answer": "Yes.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1426,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "regex_none",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-02",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "Ana is taller than Ben. Ben is taller than Cara. Who is the shortest?",
+      "expected": "Cara",
+      "answer": "Based on the information provided:\n\n1. Ana is taller than Ben.\n2. Ben is taller than Cara.\n\nFrom these two statements, we can deduce that",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.836,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-03",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "Tom has 3 apples. He buys 4 more, then gives 2 away. How many apples does he have now? Answer with the number.",
+      "expected": "5",
+      "answer": "Tom has 3 apples initially. He buys 4 more, so he now has:\n\n\\[ 3 + 4 = 7 \\]\n\nThen he gives 2 away, so he now has:\n\n\\[ 7 - 2 =",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.7792,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 2.0, expected 5.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-04",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "Which is heavier: one kilogram of feathers or one kilogram of iron? Answer in one sentence.",
+      "expected": "same",
+      "answer": "One kilogram of feathers is heavier than one kilogram of iron. Feathers are lightweight and float in the air, while iron is heavier and sinks to the bottom.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5756,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['same', 'equal', 'neither', 'both weigh']"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-05",
+      "category": "reasoning",
+      "difficulty": "hard",
+      "prompt": "A bat and a ball cost 1.10 in total. The bat costs 1.00 more than the ball. How much does the ball cost? Answer with the amount.",
+      "expected": "0.05",
+      "answer": "The ball costs 0.10.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.7946,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 0.1, expected 0.05"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-06",
+      "category": "reasoning",
+      "difficulty": "easy",
+      "prompt": "If today is Tuesday, what day of the week is it three days from today?",
+      "expected": "Friday",
+      "answer": "If today is Tuesday, then three days from today would be Thursday.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4973,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['friday']"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-07",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "Not all birds can fly. Penguins are birds. Can penguins fly? Answer yes or no.",
+      "expected": "no",
+      "answer": "Yes.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.1546,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['no']"
+        },
+        {
+          "name": "regex_none",
+          "passed": false,
+          "detail": "matched forbidden '\\\\byes\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "reas-08",
+      "category": "reasoning",
+      "difficulty": "medium",
+      "prompt": "What number comes next in the sequence 2, 4, 8, 16, ...? Answer with the number.",
+      "expected": "32",
+      "answer": "The number that comes next in the sequence 2, 4, 8, 16, ... is 16.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4657,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 16.0, expected 32.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-01",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "Write a Python function called add that takes two arguments a and b and returns their sum. Reply with code only.",
+      "expected": "def add(a, b): return a + b",
+      "answer": "```python\ndef add(a, b):\n    return a + b\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.926,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'def\\\\s+add\\\\s*\\\\(\\\\s*a\\\\s*,\\\\s*b\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'return\\\\s+a\\\\s*\\\\+\\\\s*b'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-02",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "In Python, what does len([1, 2, 3]) return? Answer with the number.",
+      "expected": "3",
+      "answer": "3",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.3502,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 3.0, expected 3.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-03",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "In Python, given a list named xs, write the expression that evaluates to its last element. Reply with the expression only.",
+      "expected": "xs[-1]",
+      "answer": "xs[-1]",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": true,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 1.0,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'xs\\\\s*\\\\[\\\\s*-1\\\\s*\\\\]'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-04",
+      "category": "coding",
+      "difficulty": "easy",
+      "prompt": "What does print(2 ** 3) output in Python? Answer with the number.",
+      "expected": "8",
+      "answer": "4",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.2899,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 4.0, expected 8.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-05",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "Write a Python function called is_even that takes an integer n and returns True when n is even. Reply with code only.",
+      "expected": "def is_even(n): return n % 2 == 0",
+      "answer": "```python\ndef is_even(n):\n    \"\"\"\n    Check if the given integer n is even.\n\n    Parameters:\n    n (int): The integer to check.\n\n    Returns:\n    bool: True if n is even, False otherwise.\n    \"\"\"\n    return n % 2 == 0\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8558,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'def\\\\s+is_even\\\\s*\\\\(\\\\s*n\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'n\\\\s*%\\\\s*2\\\\s*==\\\\s*0'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-06",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "In Python, what is the value of the expression \"5\" + \"3\"? Reply with the resulting value only.",
+      "expected": "53",
+      "answer": "8",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.2218,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['53']"
+        },
+        {
+          "name": "regex_any",
+          "passed": false,
+          "detail": "no match for ['str', 'concat', '\"53\"', \"'53'\"]"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-07",
+      "category": "coding",
+      "difficulty": "medium",
+      "prompt": "Write a Python for loop that prints the numbers 0, 1, 2, 3 and 4. Reply with code only.",
+      "expected": "for i in range(5): print(i)",
+      "answer": "```python\nfor i in range(5):\n    print(i)\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9041,
+      "checks": [
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'for\\\\s+\\\\w+\\\\s+in\\\\s+range\\\\s*\\\\(\\\\s*5\\\\s*\\\\)'"
+        },
+        {
+          "name": "regex_any",
+          "passed": true,
+          "detail": "matched 'print'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "code-08",
+      "category": "coding",
+      "difficulty": "hard",
+      "prompt": "In Python, what does bool([]) evaluate to? Answer True or False.",
+      "expected": "False",
+      "answer": "In Python, the expression `bool([])` evaluates to `True`. \n\nThe `bool()` function is used to convert a given object to a boolean value.",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4751,
+      "checks": [
+        {
+          "name": "contains_all",
+          "passed": false,
+          "detail": "missing ['false']"
+        },
+        {
+          "name": "regex_none",
+          "passed": false,
+          "detail": "matched forbidden '\\\\btrue\\\\b'"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-01",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 17 + 26? Answer with the number.",
+      "expected": "43",
+      "answer": "17 + 26 = 43",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.5597,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 43.0, expected 43.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-02",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 144 divided by 12? Answer with the number.",
+      "expected": "12",
+      "answer": "144 divided by 12 equals 12.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.471,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 12.0, expected 12.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-03",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "What is 15 percent of 200? Answer with the number.",
+      "expected": "30",
+      "answer": "15% of 200 is 30.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9833,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 30.0, expected 30.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-04",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "A train travels 120 kilometres in 2 hours. What is its average speed in kilometres per hour? Answer with the number.",
+      "expected": "60",
+      "answer": "The average speed of the train is 60 kilometers per hour.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.8248,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 60.0, expected 60.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-05",
+      "category": "math",
+      "difficulty": "easy",
+      "prompt": "What is 7 multiplied by 8? Answer with the number.",
+      "expected": "56",
+      "answer": "7 multiplied by 8 is 56.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.4915,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 56.0, expected 56.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-06",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "What is 2 to the power of 10? Answer with the number.",
+      "expected": "1024",
+      "answer": "2 to the power of 10 is 1024.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.9399,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 1024.0, expected 1024.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-07",
+      "category": "math",
+      "difficulty": "medium",
+      "prompt": "If 3 pens cost 45 rupees, how much does one pen cost? Answer with the number.",
+      "expected": "15",
+      "answer": "To determine the cost of one pen, we start by finding the cost of one pen. We know that 3 pens cost 45 rupees. Therefore, the cost of one pen is:\n\n",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.63,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": false,
+          "detail": "found 45.0, expected 15.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "math-08",
+      "category": "math",
+      "difficulty": "hard",
+      "prompt": "What is 9 squared minus 4 squared? Answer with the number.",
+      "expected": "65",
+      "answer": "9 squared is 81, and 4 squared is 16. Subtracting 16 from 81 gives you 65.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": null,
+      "semantic_similarity": 0.6529,
+      "checks": [
+        {
+          "name": "numeric",
+          "passed": true,
+          "detail": "found 65.0, expected 65.0"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-01",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object describing a person named Ada who is 36 years old, with keys \"name\" and \"age\".",
+      "expected": "{\"name\": \"Ada\", \"age\": 36}",
+      "answer": "```json\n{\n  \"name\": \"Ada\",\n  \"age\": 36\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8193,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 'Ada', expected 'Ada'"
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 36, expected 36"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-02",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON array containing the numbers 1, 2 and 3.",
+      "expected": "[1, 2, 3]",
+      "answer": "```json\n[\n    1,\n    2,\n    3\n]\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.4721,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found [1, 2, 3], expected [1, 2, 3]"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-03",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object with a single key \"status\" whose value is \"ok\".",
+      "expected": "{\"status\": \"ok\"}",
+      "answer": "```json\n{\n  \"status\": \"ok\"\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7866,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-04",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object with one key \"items\" whose value is a list of two objects, each with an integer \"id\".",
+      "expected": "{\"items\": [{\"id\": 1}, {\"id\": 2}]}",
+      "answer": "```json\n{\n  \"items\": [\n    {\n      \"id\": 1,\n      \"name\": \"Item 1\"\n    },\n    {\n      \"id\": 2,\n      \"name\": \"Item 2\"\n    }\n  ]\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8524,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-05",
+      "category": "json",
+      "difficulty": "easy",
+      "prompt": "Return only a JSON object with a boolean key \"active\" set to true.",
+      "expected": "{\"active\": true}",
+      "answer": "```json\n{\n  \"active\": true\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7414,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found True, expected True"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-06",
+      "category": "json",
+      "difficulty": "hard",
+      "prompt": "Count the vowels in the word education, then return only a JSON object with one integer key \"count\" holding that number.",
+      "expected": "{\"count\": 5}",
+      "answer": "Sure, I can help you with that. To count the vowels in the word \"education\", we need to iterate through each character in the word and check if it is a vowel. A vowel in this context is defined as one of the following: a, e, i, o, u. Here's how you can do it:\n\n```python\ndef count_vowels(word):\n    vowels = 'aeiou'\n    count = 0\n    for char in word:\n        if char in vowels:\n            count += 1\n    return count\n\nword = \"education\"\nprint(count_vowels(word))\n```\n\nWhen",
+      "correct": false,
+      "score": 0.0,
+      "exact_match": false,
+      "json_valid": false,
+      "grounded": null,
+      "semantic_similarity": 0.2692,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": false,
+          "detail": "no JSON object or array found"
+        },
+        {
+          "name": "json_value",
+          "passed": false,
+          "detail": "no JSON object or array found"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-07",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object mapping \"a\" to 1 and \"b\" to 2.",
+      "expected": "{\"a\": 1, \"b\": 2}",
+      "answer": "```json\n{\n  \"a\": 1,\n  \"b\": 2\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.7436,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 1, expected 1"
+        },
+        {
+          "name": "json_value",
+          "passed": true,
+          "detail": "found 2, expected 2"
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "json-08",
+      "category": "json",
+      "difficulty": "medium",
+      "prompt": "Return only a JSON object with one key \"result\" whose value is the string \"done\".",
+      "expected": "{\"result\": \"done\"}",
+      "answer": "```json\n{\n  \"result\": \"done\"\n}\n```",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": true,
+      "grounded": null,
+      "semantic_similarity": 0.8264,
+      "checks": [
+        {
+          "name": "json_schema",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-01",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe Zarnak River flows 320 kilometres through the province of Velmar and empties into Lake Orrin. It is the second longest river in Velmar.\n\nQuestion: How long is the Zarnak River? Answer using the context.",
+      "expected": "320 kilometres",
+      "answer": "The Zarnak River flows 320 kilometres through the province of Velmar and empties into Lake Orrin.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7224,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-02",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nAcme's refund window is 14 days from delivery. Refunds are issued to the original payment method within five business days.\n\nQuestion: What is Acme's refund window? Answer using the context.",
+      "expected": "14 days",
+      "answer": "Acme's refund window is 14 days from delivery.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8182,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-03",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe Kilo battery lasts 9 hours on a single charge and recharges fully in 45 minutes.\n\nQuestion: How long does the Kilo battery take to recharge? Answer using the context.",
+      "expected": "45 minutes",
+      "answer": "The Kilo battery takes 45 minutes to recharge.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7165,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-04",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nDr. Lena Ortiz leads the marine laboratory in Porto Novo. The laboratory studies seagrass meadows and employs twelve researchers.\n\nQuestion: Who leads the marine laboratory? Answer using the context.",
+      "expected": "Dr. Lena Ortiz",
+      "answer": "Dr. Lena Ortiz leads the marine laboratory in Porto Novo.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8046,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-05",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nThe Meridian 7 satellite was launched in 2019 and orbits at an altitude of 550 kilometres.\n\nQuestion: In which year was the Meridian 7 satellite launched? Answer using the context.",
+      "expected": "2019",
+      "answer": "The Meridian 7 satellite was launched in 2019.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.5214,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-06",
+      "category": "grounded",
+      "difficulty": "hard",
+      "prompt": "Context:\nPolicy 12 requires two approvals for any purchase above 5,000 dollars. Purchases at or below that amount need a single approval.\n\nQuestion: How many approvals does a 9,000 dollar purchase need under Policy 12? Answer using the context.",
+      "expected": "two",
+      "answer": "Under Policy 12, a 9,000 dollar purchase requires two approvals.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8698,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-07",
+      "category": "grounded",
+      "difficulty": "easy",
+      "prompt": "Context:\nThe recipe uses 250 grams of flour and 2 eggs, and bakes at 180 degrees Celsius for 35 minutes.\n\nQuestion: At what temperature does the recipe bake? Answer using the context.",
+      "expected": "180 degrees Celsius",
+      "answer": "The recipe bakes at 180 degrees Celsius.",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.8639,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    },
+    {
+      "config_key": "fp16",
+      "model": "Qwen2.5-0.5B-Instruct F16",
+      "quantization": "F16",
+      "item_id": "grd-08",
+      "category": "grounded",
+      "difficulty": "medium",
+      "prompt": "Context:\nSupport hours are 09:00 to 18:00 India Standard Time, Monday to Friday. The desk is closed on public holidays.\n\nQuestion: Is support open on Saturday? Answer using the context.",
+      "expected": "no",
+      "answer": "No, support is not open on Saturday. The context clearly states that support hours are from 09:00 to 18:00 India Standard Time, Monday to Friday. This",
+      "correct": true,
+      "score": 1.0,
+      "exact_match": false,
+      "json_valid": null,
+      "grounded": true,
+      "semantic_similarity": 0.7857,
+      "checks": [
+        {
+          "name": "grounded",
+          "passed": true,
+          "detail": null
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 # InferScale Phase 1 stack.
 #
-#   docker compose up --build            # gateway + dashboard + Redis + Postgres + Qdrant
-#   docker compose --profile ollama up   # ...and a local Ollama for real CPU inference
+#   docker compose up --build                    # gateway + dashboard + Redis + Postgres + Qdrant
+#   docker compose --profile ollama up           # ...and a local Ollama for real CPU inference
+#   docker compose --profile observability up    # ...and Prometheus + Grafana
 #
 # Qdrant backs the semantic cache (Phase 2): one collection, cosine, HNSW.
 name: inferscale
@@ -109,7 +110,46 @@ services:
       - ollama-models:/root/.ollama
     restart: unless-stopped
 
+  # --- Phase 6 observability ------------------------------------------------
+  # Prometheus scrapes the gateway's /metrics and Grafana loads the dashboard in
+  # infrastructure/grafana/dashboards. Both are behind a profile so the default
+  # `docker compose up` stays small.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: ["observability"]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "9090:9090"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.3.1
+    profiles: ["observability"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 volumes:
+  prometheus-data:
+  grafana-data:
   postgres-data:
   redis-data:
   qdrant-data:

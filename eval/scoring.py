@@ -331,7 +331,7 @@ def cosine_similarity(left: list[float], right: list[float]) -> float:
     norm_right = sum(b * b for b in right) ** 0.5
     if norm_left == 0 or norm_right == 0:
         return 0.0
-    return dot / (norm_left * norm_right)
+    return float(dot / (norm_left * norm_right))
 
 
 def attach_similarity(
@@ -358,6 +358,10 @@ def attach_similarity(
             continue
         try:
             vectors = embedder.encode([answer, reference], normalize_embeddings=True)
-            score.semantic_similarity = cosine_similarity(list(vectors[0]), list(vectors[1]))
+            # float(), not numpy.float32: the payload is JSON, and a
+            # float32 breaks json.dumps at the very end of a long run.
+            score.semantic_similarity = float(
+                cosine_similarity(list(vectors[0]), list(vectors[1]))
+            )
         except Exception:  # noqa: BLE001 - similarity is a soft signal, never fatal
             score.notes.append("semantic similarity unavailable")
