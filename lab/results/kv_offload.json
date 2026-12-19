@@ -1,0 +1,81 @@
+{
+  "experiment": "kv_offload",
+  "title": "KV cache offload",
+  "question": "Does offloading the KV cache to a GPU help, on a machine with no GPU?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "unavailable",
+  "started_at": "2026-12-19T21:54:51.742589+00:00",
+  "finished_at": "2026-12-19T21:54:51.772981+00:00",
+  "config": {
+    "ctx": 2048,
+    "probe": {
+      "parallel_slots": true,
+      "kv_cache_type_k": true,
+      "kv_cache_type_v": true,
+      "flash_attention": true,
+      "batch_size": true,
+      "ubatch_size": true,
+      "draft_model": true,
+      "draft_tokens": true,
+      "context_shift": true,
+      "cache_reuse": true,
+      "kv_offload": true,
+      "metrics": true,
+      "slots_endpoint": true
+    }
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "KV offload to a GPU",
+      "variant": "offload",
+      "status": "not_supported",
+      "status_reason": "No offload device exists on this machine: llama-server --list-devices reports Available devices:\n  (none). The build does expose --kv-offload, but with no GPU there is nothing to offload the cache to, so no number can be measured here.",
+      "config": {
+        "label": "kv-offload",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 2048,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "kv_offload_flag_present": true
+      },
+      "evidence": {
+        "devices": {
+          "ok": true,
+          "devices": [],
+          "raw": "Available devices:\n  (none)",
+          "gpu_present": false
+        }
+      }
+    }
+  ],
+  "findings": [
+    "Not measured on this hardware: the build supports KV offload, the machine has no offload device.",
+    "On a GPU host this becomes a real experiment: the same prompt with -nkvo on and off, comparing VRAM, host memory and decode speed. The GPU notebooks run exactly that, and are labelled as not executed here."
+  ],
+  "notes": "Recorded as not_supported rather than skipped, because the limitation is the hardware and it will not change by retrying."
+}

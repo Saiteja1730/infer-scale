@@ -70,7 +70,7 @@ def environment() -> dict[str, Any]:
 
 def _variant(model: ModelSpec, config: ExperimentConfig) -> dict[str, Any]:
     """Run one quantization variant end to end."""
-    prompts = measurement_prompts()
+    prompts = measurement_prompts()[: config.max_prompts]
     spec = ServerSpec(
         model_path=str(model.path),
         label=f"quant-{model.key}",
@@ -123,7 +123,12 @@ def _variant(model: ModelSpec, config: ExperimentConfig) -> dict[str, Any]:
             for result in results
             if result.server_timings.get("prompt_per_second")
         ]
-        quality = run_quality_set(server.base_url, timeout=config.request_timeout_seconds)
+        quality = run_quality_set(
+            server.base_url,
+            max_tokens=config.quality_max_tokens,
+            limit=config.quality_limit,
+            timeout=config.request_timeout_seconds,
+        )
         trial["metrics"].update(
             {
                 "file_bytes": model.size_bytes,
@@ -157,7 +162,12 @@ def _variant(model: ModelSpec, config: ExperimentConfig) -> dict[str, Any]:
 
     # Perplexity runs in its own process so it never competes with the server
     # for the one core this box has.
-    ppl = perplexity(str(model.path), ctx=min(config.ctx, 512), threads=config.threads)
+    ppl = perplexity(
+        str(model.path),
+        ctx=min(config.ctx, 512),
+        threads=config.threads,
+        corpus_chars=config.ppl_chars,
+    )
     trial["evidence"]["perplexity"] = ppl.as_dict()
     if ppl.ok:
         trial["metrics"]["perplexity"] = round(ppl.ppl, 4)
@@ -202,7 +212,8 @@ def _findings(trials: list[dict[str, Any]]) -> list[str]:
 def run(config: ExperimentConfig | None = None) -> dict[str, Any]:
     config = config or ExperimentConfig()
     started = time.time()
-    trials = [_variant(model, config) for model in QUANT_MODELS]
+    models = [model for model in QUANT_MODELS if not config.only or model.key in config.only]
+    trials = [_variant(model, config) for model in models]
     measured = [trial for trial in trials if trial["status"] == "measured"]
     return {
         "experiment": EXPERIMENT,

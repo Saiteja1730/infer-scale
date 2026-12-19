@@ -51,6 +51,12 @@ def corpus_path() -> Path:
     return PROMPTS_DIR / "corpus.txt"
 
 
+def corpus_slice(chars: int | None = None) -> str:
+    """A fixed-length slice of the corpus, identical for every variant."""
+    text = corpus_path().read_text(encoding="utf-8")
+    return text if chars is None else text[:chars]
+
+
 def long_prefix(chars: int = 2600) -> str:
     """A shared prefix for the prompt-cache experiment.
 

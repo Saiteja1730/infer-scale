@@ -1,0 +1,175 @@
+{
+  "experiment": "kv_cache_quantization",
+  "title": "KV cache quantization: f16 vs q8_0 vs q4_0",
+  "question": "How much memory does a quantized KV cache save at a fixed context, and what does it cost in decode speed?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "completed",
+  "started_at": "2026-12-19T21:52:33.592773+00:00",
+  "finished_at": "2026-12-19T21:52:54.278754+00:00",
+  "config": {
+    "repeats": 2,
+    "max_tokens": 64,
+    "ctx": 8192,
+    "threads": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_prompts": 8,
+    "quality_max_tokens": 8,
+    "quality_limit": 12,
+    "ppl_chars": 4000,
+    "cache_types": [
+      "f16",
+      "q8_0",
+      "q4_0"
+    ],
+    "flash_attention": "on (required for a quantized V cache)",
+    "architecture": {
+      "block_count": 24,
+      "head_count": 14,
+      "head_count_kv": 2,
+      "head_dim": 64,
+      "embedding_length": 896,
+      "context_length": 32768
+    }
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "f16 KV",
+      "variant": "f16",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "kv-f16",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 8192,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": "f16",
+        "cache_type_v": "f16",
+        "flash_attn": "on",
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "kv_cache_theoretical_mb": 96.0,
+        "requests": 4,
+        "ttft_ms_p50": 505.67,
+        "ttft_ms_p95": 643.89,
+        "tpot_ms_p50": 50.1,
+        "output_tokens_per_second": 11.35,
+        "cache_reused_tokens_mean": 0,
+        "errors": 0,
+        "rss_idle_mb": 668.2,
+        "rss_peak_mb": 674.3,
+        "rss_delta_vs_f16_mb": 0.0
+      },
+      "evidence": {
+        "sample_completion": "391"
+      }
+    },
+    {
+      "name": "q8_0 KV",
+      "variant": "q8_0",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "kv-q8_0",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 8192,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": "q8_0",
+        "cache_type_v": "q8_0",
+        "flash_attn": "on",
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "kv_cache_theoretical_mb": 51.0,
+        "requests": 4,
+        "ttft_ms_p50": 520.13,
+        "ttft_ms_p95": 662.77,
+        "tpot_ms_p50": 52.23,
+        "output_tokens_per_second": 11.26,
+        "cache_reused_tokens_mean": 0,
+        "errors": 0,
+        "rss_idle_mb": 623.3,
+        "rss_peak_mb": 630.3,
+        "rss_delta_vs_f16_mb": -44.9
+      },
+      "evidence": {
+        "sample_completion": "391"
+      }
+    },
+    {
+      "name": "q4_0 KV",
+      "variant": "q4_0",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "kv-q4_0",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 8192,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": "q4_0",
+        "cache_type_v": "q4_0",
+        "flash_attn": "on",
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "kv_cache_theoretical_mb": 27.0,
+        "requests": 4,
+        "ttft_ms_p50": 548.24,
+        "ttft_ms_p95": 694.7,
+        "tpot_ms_p50": 56.06,
+        "output_tokens_per_second": 11.14,
+        "cache_reused_tokens_mean": 0,
+        "errors": 0,
+        "rss_idle_mb": 599.2,
+        "rss_peak_mb": 606.2,
+        "rss_delta_vs_f16_mb": -69.0
+      },
+      "evidence": {
+        "sample_completion": "1214"
+      }
+    }
+  ],
+  "findings": [
+    "Resident memory at context 8192: 668.2 MB with an f16 KV cache, 599.2 MB with q4_0 KV.",
+    "q8_0 KV: 52.23 ms per output token against 50.1 ms at f16 (+4.3%).",
+    "q4_0 KV: 56.06 ms per output token against 50.1 ms at f16 (+11.9%)."
+  ],
+  "notes": "The KV cache figure is theoretical (layers x context x KV heads x head dim x bytes per element, including the block overhead of each quantized type); the resident-set figure is measured. The difference between them is what the rest of the process costs."
+}

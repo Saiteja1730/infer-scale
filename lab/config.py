@@ -159,6 +159,13 @@ class ExperimentConfig:
     temperature: float = 0.0
     seed: int = 0
     request_timeout_seconds: float = 300.0
+    # Measurement scope. Kept here so a stored result states exactly how many
+    # prompts, tokens and corpus characters produced it.
+    max_prompts: int = 8
+    quality_max_tokens: int = 8
+    quality_limit: int = 12
+    ppl_chars: int = 4000
+    only: list[str] | None = None
     extra: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -174,6 +181,10 @@ class ExperimentConfig:
             "threads": self.threads,
             "temperature": self.temperature,
             "seed": self.seed,
+            "max_prompts": self.max_prompts,
+            "quality_max_tokens": self.quality_max_tokens,
+            "quality_limit": self.quality_limit,
+            "ppl_chars": self.ppl_chars,
         }
 
 

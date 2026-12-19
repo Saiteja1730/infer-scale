@@ -1,0 +1,58 @@
+{
+  "experiment": "prefix_aware_routing",
+  "title": "Prefix-aware routing",
+  "question": "Can a request be sent to the replica that already holds its prefix?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "unavailable",
+  "started_at": "2026-12-19T21:54:51.917265+00:00",
+  "finished_at": "2026-12-19T21:54:51.917346+00:00",
+  "config": {
+    "router": "app/routing/router.py",
+    "policy": "complexity-tier-v1"
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "Prefix-aware routing",
+      "variant": "routing",
+      "status": "not_implemented",
+      "status_reason": "Not implemented. InferScale's router scores query complexity, provider availability, predicted latency and KV-cache fit; it does not track which replica already holds a prompt prefix, and the single llama-server process keeps one prompt cache per slot rather than a shared, addressable one. Nothing was measured because there is no routing decision to measure.",
+      "config": {
+        "label": "prefix-routing",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 2048,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {},
+      "evidence": {}
+    }
+  ],
+  "findings": [
+    "Documented only: with one replica and a per-slot prompt cache there is no routing choice to make.",
+    "The prerequisites are a shared or addressable KV store and a replica set; neither exists in this build."
+  ],
+  "notes": "Documented in docs/inference-internals.md with the other mechanisms InferScale does not implement."
+}

@@ -350,7 +350,7 @@ def speculative_decoding(config: ExperimentConfig | None = None) -> dict[str, An
     """
     config = config or ExperimentConfig()
     started = time.time()
-    prompts = measurement_prompts()[:4]
+    prompts = measurement_prompts()[:3]
     trials: list[dict[str, Any]] = []
     variants = [
         ("target only", "baseline", None, None),
@@ -382,7 +382,7 @@ def speculative_decoding(config: ExperimentConfig | None = None) -> dict[str, An
                 stream_chat(
                     server.base_url,
                     prompt.messages,
-                    max_tokens=48,
+                    max_tokens=32,
                     temperature=0.0,
                     seed=0,
                     cache_prompt=False,
@@ -551,8 +551,15 @@ def continuous_batching(config: ExperimentConfig | None = None) -> dict[str, Any
         )
         findings.append(
             f"Per-request p95 time to first token goes from {single['metrics']['ttft_ms_p95']} ms to "
-            f"{multi['metrics']['ttft_ms_p95']} ms: batching trades a little latency for a lot of queueing."
+            f"{multi['metrics']['ttft_ms_p95']} ms."
         )
+        if speedup >= 1.05:
+            findings.append("On this machine the slots share one core, and batching still cut the wall clock.")
+        else:
+            findings.append(
+                "On this machine the slots share one core, so batching did not cut the wall clock: it spread "
+                "the same work more evenly across the four requests instead of adding throughput."
+            )
     return _payload(
         "continuous_batching",
         "Continuous batching across parallel slots",
@@ -597,7 +604,7 @@ def chunked_prefill(config: ExperimentConfig | None = None) -> dict[str, Any]:
         spec = ServerSpec(
             model_path=str(Q4.path),
             label=f"chunk-ub{ubatch}",
-            ctx=4096,
+            ctx=8192,
             threads=config.threads,
             parallel=4,
             batch=2048,
@@ -660,7 +667,7 @@ def chunked_prefill(config: ExperimentConfig | None = None) -> dict[str, Any]:
     big = next((trial for trial in trials if trial["variant"] == "ubatch=512"), None)
     small = next((trial for trial in trials if trial["variant"] == "ubatch=128"), None)
     findings: list[str] = []
-    if big and small:
+    if big and small and big["metrics"].get("long_prompt_ttft_ms") and small["metrics"].get("long_prompt_ttft_ms"):
         findings.append(
             f"A {big['metrics'].get('long_prompt_tokens')}-token prompt prefills in "
             f"{big['metrics'].get('long_prompt_ttft_ms')} ms with 512-token micro-batches and "
@@ -678,7 +685,8 @@ def chunked_prefill(config: ExperimentConfig | None = None) -> dict[str, Any]:
         trials,
         config={
             **config.as_dict(),
-            "ctx": 4096,
+            "ctx": 8192,
+            "ctx_per_slot": 2048,
             "parallel": 4,
             "batch": 2048,
             "ubatch": [512, 128],
@@ -751,6 +759,7 @@ def context_preemption(config: ExperimentConfig | None = None) -> dict[str, Any]
             }
             if not result.ok:
                 trial["status_reason"] = (result.error or "request failed")[:400]
+                trial["status"] = "measured"  # the refusal is the measurement
         except ServerStartError as exc:
             _unavailable(trial, str(exc))
         finally:
@@ -816,13 +825,16 @@ def context_preemption(config: ExperimentConfig | None = None) -> dict[str, Any]
     for trial in (no_shift, shift):
         if trial is None:
             continue
-        if trial["status"] == "measured":
+        if trial["metrics"].get("ok"):
             findings.append(
                 f"{trial['name']}: the request completed with {trial['metrics'].get('completion_tokens')} "
                 f"output tokens from a {trial['metrics'].get('prompt_tokens')}-token prompt against a 512-token context."
             )
         else:
-            findings.append(f"{trial['name']}: refused. {trial['status_reason']}")
+            findings.append(
+                f"{trial['name']}: the server refused the request with HTTP "
+                f"{trial['metrics'].get('status_code')} - {trial['status_reason'] or 'no reason recorded'}."
+            )
     if cancel_trial["status"] == "measured":
         findings.append(
             f"After a client abandoned a stream at {cancel_trial['metrics'].get('tokens_before_cancel')} tokens, "

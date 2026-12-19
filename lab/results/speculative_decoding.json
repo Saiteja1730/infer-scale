@@ -1,0 +1,336 @@
+{
+  "experiment": "speculative_decoding",
+  "title": "Speculative decoding on one CPU core",
+  "question": "Does speculative decoding speed up decode when the draft model runs on the same single core as the target?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "completed",
+  "started_at": "2026-12-19T21:52:55.492051+00:00",
+  "finished_at": "2026-12-19T21:53:34.671988+00:00",
+  "config": {
+    "repeats": 2,
+    "max_tokens": 48,
+    "ctx": 512,
+    "threads": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_prompts": 8,
+    "quality_max_tokens": 8,
+    "quality_limit": 12,
+    "ppl_chars": 4000,
+    "target": {
+      "key": "q4_k_m_1_5b",
+      "file": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "role": "target",
+      "family": "Qwen2.5",
+      "size_bytes": 1117320736,
+      "path": "/home/sandbox/work/repo/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    },
+    "draft": {
+      "key": "q4_k_m_0_5b",
+      "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+      "quantization": "Q4_K_M",
+      "role": "draft",
+      "family": "Qwen2.5",
+      "size_bytes": 491400032,
+      "path": "/home/sandbox/work/repo/models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+    },
+    "spec_types": [
+      "draft-simple",
+      "ngram-simple"
+    ]
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "target only",
+      "variant": "baseline",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "spec-baseline",
+        "model_path": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "ctx": 512,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "requests": 3,
+        "ttft_ms_p50": 1240.6,
+        "ttft_ms_p95": 1309.01,
+        "tpot_ms_p50": 112.25,
+        "output_tokens_per_second": 3.33,
+        "cache_reused_tokens_mean": 0,
+        "errors": 0,
+        "rss_idle_mb": 1751.4,
+        "draft_tokens": null,
+        "draft_accepted": null,
+        "acceptance_rate": null
+      },
+      "evidence": {
+        "per_request": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1240.6,
+            "tpot_ms": 105.7,
+            "total_ms": 1556.6,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 0,
+            "prompt_ms": 1238.286,
+            "predicted_ms": 315.851,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1221.0,
+            "tpot_ms": 112.74,
+            "total_ms": 2454.7,
+            "tokens": 11,
+            "prompt_tokens": 43,
+            "completion_tokens": 12,
+            "cache_n": 0,
+            "prompt_ms": 1218.743,
+            "predicted_ms": 1233.649,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1316.6,
+            "tpot_ms": 112.25,
+            "total_ms": 1990.7,
+            "tokens": 6,
+            "prompt_tokens": 47,
+            "completion_tokens": 7,
+            "cache_n": 0,
+            "prompt_ms": 1313.448,
+            "predicted_ms": 673.952,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          }
+        ],
+        "sample_completion": "391"
+      }
+    },
+    {
+      "name": "draft Qwen2.5-0.5B, 4 tokens",
+      "variant": "draft-simple",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "spec-draft-simple",
+        "model_path": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "ctx": 512,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "draft_max": 4,
+        "spec_type": "draft-simple",
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "requests": 3,
+        "ttft_ms_p50": 1729.86,
+        "ttft_ms_p95": 1867.28,
+        "tpot_ms_p50": 224.22,
+        "output_tokens_per_second": 2.66,
+        "cache_reused_tokens_mean": 0,
+        "errors": 0,
+        "rss_idle_mb": 1758.7,
+        "draft_tokens": 44,
+        "draft_accepted": 22,
+        "acceptance_rate": 0.5,
+        "speedup_vs_target_only": 0.799
+      },
+      "evidence": {
+        "per_request": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1716.7,
+            "tpot_ms": 311.6,
+            "total_ms": 2340.0,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 0,
+            "prompt_ms": 1714.54,
+            "predicted_ms": 622.86,
+            "draft_n": 4,
+            "draft_n_accepted": 2,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1729.9,
+            "tpot_ms": 224.22,
+            "total_ms": 6886.9,
+            "tokens": 24,
+            "prompt_tokens": 43,
+            "completion_tokens": 25,
+            "cache_n": 0,
+            "prompt_ms": 1727.737,
+            "predicted_ms": 5156.581,
+            "draft_n": 32,
+            "draft_n_accepted": 16,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1882.5,
+            "tpot_ms": 128.76,
+            "total_ms": 3189.9,
+            "tokens": 6,
+            "prompt_tokens": 47,
+            "completion_tokens": 7,
+            "cache_n": 0,
+            "prompt_ms": 1878.768,
+            "predicted_ms": 1307.344,
+            "draft_n": 8,
+            "draft_n_accepted": 4,
+            "error": null
+          }
+        ],
+        "sample_completion": "391"
+      }
+    },
+    {
+      "name": "ngram lookup, no draft model",
+      "variant": "ngram-simple",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "spec-ngram-simple",
+        "model_path": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+        "ctx": 512,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": "ngram-simple",
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "requests": 3,
+        "ttft_ms_p50": 1231.22,
+        "ttft_ms_p95": 1308.69,
+        "tpot_ms_p50": 107.68,
+        "output_tokens_per_second": 3.39,
+        "cache_reused_tokens_mean": 0,
+        "errors": 0,
+        "rss_idle_mb": 1750.1,
+        "draft_tokens": null,
+        "draft_accepted": null,
+        "acceptance_rate": null,
+        "speedup_vs_target_only": 1.018
+      },
+      "evidence": {
+        "per_request": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1231.2,
+            "tpot_ms": 109.02,
+            "total_ms": 1561.1,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 0,
+            "prompt_ms": 1228.494,
+            "predicted_ms": 329.692,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1195.8,
+            "tpot_ms": 106.93,
+            "total_ms": 2371.4,
+            "tokens": 11,
+            "prompt_tokens": 43,
+            "completion_tokens": 12,
+            "cache_n": 0,
+            "prompt_ms": 1193.578,
+            "predicted_ms": 1175.475,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1317.3,
+            "tpot_ms": 107.68,
+            "total_ms": 1963.5,
+            "tokens": 6,
+            "prompt_tokens": 47,
+            "completion_tokens": 7,
+            "cache_n": 0,
+            "prompt_ms": 1314.302,
+            "predicted_ms": 646.057,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          }
+        ],
+        "sample_completion": "391"
+      }
+    }
+  ],
+  "findings": [
+    "Target model alone: 3.33 output tokens/s on this CPU.",
+    "draft Qwen2.5-0.5B, 4 tokens: 2.66 tokens/s (0.80x), draft acceptance 50%.",
+    "ngram lookup, no draft model: 3.39 tokens/s (1.02x).",
+    "On one CPU core the draft model's work is not free: it competes with the target model for the same core, so a high acceptance rate does not translate into a speedup here."
+  ],
+  "notes": "Acceptance comes from llama.cpp's own per-request counters (draft_n, draft_n_accepted). This build needs an explicit --spec-type; without one it silently runs without speculation, which the first probe caught because the slot reported speculative=false."
+}

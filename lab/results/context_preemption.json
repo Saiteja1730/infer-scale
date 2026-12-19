@@ -1,0 +1,169 @@
+{
+  "experiment": "context_preemption",
+  "title": "Context overflow and client cancellation",
+  "question": "What does the server do when a prompt does not fit the context, and is a slot released when a client disconnects?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "completed",
+  "started_at": "2026-12-19T21:54:48.176409+00:00",
+  "finished_at": "2026-12-19T21:54:51.590044+00:00",
+  "config": {
+    "repeats": 2,
+    "max_tokens": 64,
+    "ctx": 512,
+    "threads": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_prompts": 8,
+    "quality_max_tokens": 8,
+    "quality_limit": 12,
+    "ppl_chars": 4000,
+    "prompt_chars": 3000,
+    "cancel_after_tokens": 8
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "context shift off",
+      "variant": "no-shift",
+      "status": "measured",
+      "status_reason": "{\"error\":{\"code\":400,\"message\":\"request (763 tokens) exceeds the available context size (512 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":763,\"n_ctx\":512}}",
+      "config": {
+        "label": "ctx-noshift",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 512,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": false,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "status_code": 400,
+        "ok": false,
+        "ttft_ms": null
+      },
+      "evidence": {
+        "response": {
+          "text": "",
+          "error": "{\"error\":{\"code\":400,\"message\":\"request (763 tokens) exceeds the available context size (512 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":763,\"n_ctx\":512}}",
+          "prompt_n": null,
+          "predicted_n": null
+        }
+      }
+    },
+    {
+      "name": "context shift on",
+      "variant": "shift",
+      "status": "measured",
+      "status_reason": "{\"error\":{\"code\":400,\"message\":\"request (763 tokens) exceeds the available context size (512 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":763,\"n_ctx\":512}}",
+      "config": {
+        "label": "ctx-shift",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 512,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": true,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "prompt_tokens": null,
+        "completion_tokens": null,
+        "status_code": 400,
+        "ok": false,
+        "ttft_ms": null
+      },
+      "evidence": {
+        "response": {
+          "text": "",
+          "error": "{\"error\":{\"code\":400,\"message\":\"request (763 tokens) exceeds the available context size (512 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":763,\"n_ctx\":512}}",
+          "prompt_n": null,
+          "predicted_n": null
+        }
+      }
+    },
+    {
+      "name": "client cancels mid-stream",
+      "variant": "cancel",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "cancel",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 1024,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "tokens_before_cancel": 8,
+        "cancel_after_ms": 774.5,
+        "followup_ttft_ms": 490.9,
+        "followup_ok": true
+      },
+      "evidence": {
+        "followup": {
+          "ok": true,
+          "status_code": 200,
+          "ttft_ms": 490.9,
+          "tpot_ms": 53.84,
+          "total_ms": 596.4,
+          "tokens": 2,
+          "prompt_tokens": 33,
+          "completion_tokens": 3,
+          "cache_n": 0,
+          "prompt_ms": 387.614,
+          "predicted_ms": 105.475,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "error": null
+        }
+      }
+    }
+  ],
+  "findings": [
+    "context shift off: the server refused the request with HTTP 400 - {\"error\":{\"code\":400,\"message\":\"request (763 tokens) exceeds the available context size (512 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":763,\"n_ctx\":512}}.",
+    "context shift on: the server refused the request with HTTP 400 - {\"error\":{\"code\":400,\"message\":\"request (763 tokens) exceeds the available context size (512 tokens), try increasing it\",\"type\":\"exceed_context_size_error\",\"n_prompt_tokens\":763,\"n_ctx\":512}}.",
+    "After a client abandoned a stream at 8 tokens, the next request got its first token in 490.9 ms, so the slot was released."
+  ],
+  "notes": "llama.cpp has no preemption of a running request to reclaim memory: it queues, shifts the context window, or refuses to fit. The two context-shift variants and the cancellation trial record what this build actually did."
+}

@@ -1,0 +1,251 @@
+{
+  "experiment": "continuous_batching",
+  "title": "Continuous batching across parallel slots",
+  "question": "What does llama.cpp's multi-slot continuous batching do for four simultaneous requests on one CPU core?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "completed",
+  "started_at": "2026-12-19T21:53:36.710200+00:00",
+  "finished_at": "2026-12-19T21:53:48.273712+00:00",
+  "config": {
+    "repeats": 2,
+    "max_tokens": 32,
+    "ctx": 1024,
+    "threads": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_prompts": 8,
+    "quality_max_tokens": 8,
+    "quality_limit": 12,
+    "ppl_chars": 4000,
+    "ctx_per_slot": 2048,
+    "requests": 4
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "1 slot",
+      "variant": "parallel=1",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "batch-np1",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 2048,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "slots": 1,
+        "ctx_per_slot": 2048,
+        "requests": 4,
+        "wall_ms": 4275.7,
+        "ttft_ms_p50": 1295.8,
+        "ttft_ms_p95": 2509.18,
+        "total_ms_p50": 1874.2,
+        "total_ms_p95": 3937.4,
+        "tokens": 57,
+        "aggregate_tokens_per_second": 13.33
+      },
+      "evidence": {
+        "per_request": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 321.0,
+            "tpot_ms": 59.05,
+            "total_ms": 493.7,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 24,
+            "prompt_ms": 288.751,
+            "predicted_ms": 172.644,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 730.3,
+            "tpot_ms": 52.49,
+            "total_ms": 1570.1,
+            "tokens": 16,
+            "prompt_tokens": 43,
+            "completion_tokens": 17,
+            "cache_n": 24,
+            "prompt_ms": 261.101,
+            "predicted_ms": 839.408,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1861.3,
+            "tpot_ms": 52.85,
+            "total_ms": 2178.3,
+            "tokens": 6,
+            "prompt_tokens": 47,
+            "completion_tokens": 7,
+            "cache_n": 24,
+            "prompt_ms": 290.805,
+            "predicted_ms": 316.331,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 2623.5,
+            "tpot_ms": 52.39,
+            "total_ms": 4247.8,
+            "tokens": 32,
+            "prompt_tokens": 63,
+            "completion_tokens": 32,
+            "cache_n": 24,
+            "prompt_ms": 444.325,
+            "predicted_ms": 1624.3,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "4 slots",
+      "variant": "parallel=4",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "batch-np4",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 8192,
+        "threads": 1,
+        "parallel": 4,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "slots": 4,
+        "ctx_per_slot": 2048,
+        "requests": 4,
+        "wall_ms": 4503.7,
+        "ttft_ms_p50": 1348.18,
+        "ttft_ms_p95": 1958.33,
+        "total_ms_p50": 3143.9,
+        "total_ms_p95": 4370.0,
+        "tokens": 57,
+        "aggregate_tokens_per_second": 12.66
+      },
+      "evidence": {
+        "per_request": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 739.4,
+            "tpot_ms": 657.68,
+            "total_ms": 2153.6,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 0,
+            "prompt_ms": 732.596,
+            "predicted_ms": 1413.845,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 737.2,
+            "tpot_ms": 185.38,
+            "total_ms": 3629.5,
+            "tokens": 16,
+            "prompt_tokens": 43,
+            "completion_tokens": 17,
+            "cache_n": 24,
+            "prompt_ms": 730.999,
+            "predicted_ms": 2892.15,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1956.9,
+            "tpot_ms": 114.35,
+            "total_ms": 2658.4,
+            "tokens": 6,
+            "prompt_tokens": 47,
+            "completion_tokens": 7,
+            "cache_n": 0,
+            "prompt_ms": 1218.162,
+            "predicted_ms": 701.245,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 1958.6,
+            "tpot_ms": 81.99,
+            "total_ms": 4500.7,
+            "tokens": 32,
+            "prompt_tokens": 63,
+            "completion_tokens": 32,
+            "cache_n": 0,
+            "prompt_ms": 1219.428,
+            "predicted_ms": 2542.181,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "findings": [
+    "Four requests take 4276 ms wall clock on one slot and 4504 ms across four slots (0.95x).",
+    "Aggregate throughput goes from 13.33 to 12.66 output tokens/s.",
+    "Per-request p95 time to first token goes from 2509.18 ms to 1958.33 ms: batching trades a little latency for a lot of queueing."
+  ],
+  "notes": "llama.cpp splits one context across slots (-np), so the 4-slot variant runs with a 4x larger context to give each slot the same 2048 tokens. Batching shares the compute of prompt processing and decode across slots; on a single core that sharing is what the numbers show."
+}

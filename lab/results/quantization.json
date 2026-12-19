@@ -1,0 +1,770 @@
+{
+  "experiment": "quantization",
+  "title": "Quantization: Q4_K_M vs Q8_0 vs F16 on CPU",
+  "question": "What do Q4, Q8 and F16 of the same checkpoint cost in memory and latency, and what does the precision loss do to quality?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "completed",
+  "started_at": "2026-12-19T21:43:06.862695+00:00",
+  "finished_at": "2026-12-19T21:44:24.349381+00:00",
+  "config": {
+    "repeats": 1,
+    "max_tokens": 32,
+    "ctx": 1024,
+    "threads": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_prompts": 6,
+    "quality_max_tokens": 8,
+    "quality_limit": 12,
+    "ppl_chars": 4000,
+    "prompts": "lab/prompts/measurement.json (8 fixed prompts)",
+    "quality_set": "lab/prompts/quality.json (24 prompts, greedy, 8 tokens)",
+    "perplexity_corpus": "lab/prompts/corpus.txt, first 4000 chars, context 256",
+    "cache_prompt": false
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "Q4_K_M",
+      "variant": "q4_k_m",
+      "status": "measured",
+      "status_reason": " perplexity failed: no PPL line (exit 0): 0.00.805.497 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden | 0.01.025.871 I cmn          init: llama threadpool init, n_threads = 1 | 0.01.025.932 I  | 0.01.025.998 I system_info: n_threads = 1 (n_threads_batch = 1) / 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |  | 0.01.026.089 I perplexity: tokenizing the input .. | 0.01.030.185 I perplexity: tokenization took 4.091 ms | 0.01.030.255 E perplexity: you need at least 1024 tokens to evaluate perplexity with a context of 512 | 0.01.030.271 E perplexity: the data file you provided tokenizes to only 983 tokens",
+      "config": {
+        "label": "quant-q4_k_m",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 1024,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": [],
+        "model": {
+          "key": "q4_k_m",
+          "file": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+          "quantization": "Q4_K_M",
+          "role": "target",
+          "family": "Qwen2.5",
+          "size_bytes": 491400032,
+          "path": "/home/sandbox/work/repo/models/qwen2.5-0.5b-instruct-q4_k_m.gguf"
+        }
+      },
+      "metrics": {
+        "file_bytes": 491400032,
+        "rss_idle_mb": 584.4,
+        "rss_peak_mb": 596.1,
+        "load_seconds": 1.486,
+        "ttft_ms_p50": 1241.95,
+        "ttft_ms_p95": 1544.32,
+        "tpot_ms_p50": 105.13,
+        "tpot_ms_p95": 150.36,
+        "output_tokens_per_second": 6.0,
+        "prompt_tokens_per_second": 42.7,
+        "quality_correct": 21,
+        "quality_total": 24,
+        "quality_accuracy": 0.875,
+        "measured_requests": 6,
+        "perplexity": 12.514,
+        "perplexity_stderr": 1.4849
+      },
+      "evidence": {
+        "timing": {
+          "requests": 6,
+          "successes": 6,
+          "errors": 0,
+          "ttft_ms_p50": 1241.95,
+          "ttft_ms_p95": 1544.32,
+          "ttft_ms_mean": 1272.7,
+          "tpot_ms_p50": 105.13,
+          "tpot_ms_p95": 150.36,
+          "tokens": 121,
+          "output_tokens_per_second": 6.0,
+          "cache_reused_tokens_mean": 0,
+          "error_messages": []
+        },
+        "quality_answers": [
+          {
+            "id": "q01",
+            "expected": "4",
+            "completion": "4",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q02",
+            "expected": "144",
+            "completion": "144",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q03",
+            "expected": "63",
+            "completion": "63",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q04",
+            "expected": "9",
+            "completion": "9.1",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q05",
+            "expected": "paris",
+            "completion": "Paris",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q06",
+            "expected": "tokyo",
+            "completion": "Tokyo",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q07",
+            "expected": "mercury",
+            "completion": "Mercury",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q08",
+            "expected": "7",
+            "completion": "7",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q09",
+            "expected": "6",
+            "completion": "6 sides",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q10",
+            "expected": "h2o",
+            "completion": "H2O",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q11",
+            "expected": "pacific",
+            "completion": "Pacific Ocean",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q12",
+            "expected": "1945",
+            "completion": "1945",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q13",
+            "expected": "hypertext transfer protocol",
+            "completion": "HTTP stands for Hypertext Transfer Protocol.",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q14",
+            "expected": "central processing unit",
+            "completion": "CPU stands for \"Central Processing Unit.\"",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q15",
+            "expected": "contract",
+            "completion": "contract",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q16",
+            "expected": "yes",
+            "completion": "Yes.",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q17",
+            "expected": "no",
+            "completion": "Yes.",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q18",
+            "expected": "105",
+            "completion": "15",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q19",
+            "expected": "3, 7, 9",
+            "completion": "3, 7, 9",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q20",
+            "expected": "180",
+            "completion": "180 kilometers",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q21",
+            "expected": "32",
+            "completion": "32",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q22",
+            "expected": "austen",
+            "completion": "Jane Austen",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q23",
+            "expected": "100",
+            "completion": "100 Celsius",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q24",
+            "expected": "stack",
+            "completion": "Queue",
+            "correct": false,
+            "error": null
+          }
+        ],
+        "sample_completion": "391",
+        "perplexity": {
+          "ok": true,
+          "ppl": 12.514,
+          "ppl_stderr": 1.4849,
+          "chunks": 3,
+          "seconds": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "Q8_0",
+      "variant": "q8_0",
+      "status": "measured",
+      "status_reason": " perplexity failed: no PPL line (exit 0): 0.00.810.147 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden | 0.01.000.013 I cmn          init: llama threadpool init, n_threads = 1 | 0.01.000.852 I  | 0.01.000.924 I system_info: n_threads = 1 (n_threads_batch = 1) / 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |  | 0.01.000.953 I perplexity: tokenizing the input .. | 0.01.006.797 I perplexity: tokenization took 5.84 ms | 0.01.006.803 E perplexity: you need at least 1024 tokens to evaluate perplexity with a context of 512 | 0.01.006.804 E perplexity: the data file you provided tokenizes to only 983 tokens",
+      "config": {
+        "label": "quant-q8_0",
+        "model_path": "qwen2.5-0.5b-instruct-q8_0.gguf",
+        "ctx": 1024,
+        "threads": 1,
+        "parallel": 1,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": null,
+        "ubatch": null,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": [],
+        "model": {
+          "key": "q8_0",
+          "file": "qwen2.5-0.5b-instruct-q8_0.gguf",
+          "quantization": "Q8_0",
+          "role": "target",
+          "family": "Qwen2.5",
+          "size_bytes": 675710816,
+          "path": "/home/sandbox/work/repo/models/qwen2.5-0.5b-instruct-q8_0.gguf"
+        }
+      },
+      "metrics": {
+        "file_bytes": 675710816,
+        "rss_idle_mb": 731.8,
+        "rss_peak_mb": 739.8,
+        "load_seconds": 1.3,
+        "ttft_ms_p50": 1105.92,
+        "ttft_ms_p95": 1375.13,
+        "tpot_ms_p50": 112.95,
+        "tpot_ms_p95": 119.03,
+        "output_tokens_per_second": 5.99,
+        "prompt_tokens_per_second": 48.0,
+        "quality_correct": 20,
+        "quality_total": 24,
+        "quality_accuracy": 0.8333,
+        "measured_requests": 6,
+        "perplexity": 12.4074,
+        "perplexity_stderr": 1.4932
+      },
+      "evidence": {
+        "timing": {
+          "requests": 6,
+          "successes": 6,
+          "errors": 0,
+          "ttft_ms_p50": 1105.92,
+          "ttft_ms_p95": 1375.13,
+          "ttft_ms_mean": 1130.83,
+          "tpot_ms_p50": 112.95,
+          "tpot_ms_p95": 119.03,
+          "tokens": 124,
+          "output_tokens_per_second": 5.99,
+          "cache_reused_tokens_mean": 0,
+          "error_messages": []
+        },
+        "quality_answers": [
+          {
+            "id": "q01",
+            "expected": "4",
+            "completion": "4",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q02",
+            "expected": "144",
+            "completion": "144",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q03",
+            "expected": "63",
+            "completion": "63",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q04",
+            "expected": "9",
+            "completion": "9.1",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q05",
+            "expected": "paris",
+            "completion": "Paris",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q06",
+            "expected": "tokyo",
+            "completion": "Tokyo",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q07",
+            "expected": "mercury",
+            "completion": "Mercury",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q08",
+            "expected": "7",
+            "completion": "7",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q09",
+            "expected": "6",
+            "completion": "6",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q10",
+            "expected": "h2o",
+            "completion": "H2O",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q11",
+            "expected": "pacific",
+            "completion": "Pacific Ocean",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q12",
+            "expected": "1945",
+            "completion": "1945",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q13",
+            "expected": "hypertext transfer protocol",
+            "completion": "HTTP stands for Hypertext Transfer Protocol.",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q14",
+            "expected": "central processing unit",
+            "completion": "CPU stands for \"Central Processing Unit.\"",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q15",
+            "expected": "contract",
+            "completion": "contract",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q16",
+            "expected": "yes",
+            "completion": "Yes.",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q17",
+            "expected": "no",
+            "completion": "Yes.",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q18",
+            "expected": "105",
+            "completion": "15",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q19",
+            "expected": "3, 7, 9",
+            "completion": "3, 7, 9",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q20",
+            "expected": "180",
+            "completion": "180",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q21",
+            "expected": "32",
+            "completion": "16",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q22",
+            "expected": "austen",
+            "completion": "Jane Austen",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q23",
+            "expected": "100",
+            "completion": "100 Celsius",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q24",
+            "expected": "stack",
+            "completion": "Queue",
+            "correct": false,
+            "error": null
+          }
+        ],
+        "sample_completion": "401",
+        "perplexity": {
+          "ok": true,
+          "ppl": 12.4074,
+          "ppl_stderr": 1.4932,
+          "chunks": 3,
+          "seconds": null,
+          "error": null
+        }
+      }
+    },
+    {
+      "name": "F16",
+      "variant": "fp16",
+      "status": "measured",
+      "status_reason": "perplexity failed: no PPL line (exit 0): 0.00.870.517 W load: control-looking token: 128247 '</s>' was not control-type; this is probably a bug in the model. its type will be overridden | 0.01.106.796 I cmn          init: llama threadpool init, n_threads = 1 | 0.01.107.667 I  | 0.01.107.747 I system_info: n_threads = 1 (n_threads_batch = 1) / 1 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 |  | 0.01.107.767 I perplexity: tokenizing the input .. | 0.01.111.419 I perplexity: tokenization took 3.65 ms | 0.01.111.423 E perplexity: you need at least 1024 tokens to evaluate perplexity with a context of 512 | 0.01.111.424 E perplexity: the data file you provided tokenizes to only 983 tokens",
+      "config": {
+        "model": {
+          "key": "fp16",
+          "file": "qwen2.5-0.5b-instruct-fp16.gguf",
+          "quantization": "F16",
+          "role": "target",
+          "family": "Qwen2.5",
+          "size_bytes": 1266425696,
+          "path": "/home/sandbox/work/repo/models/qwen2.5-0.5b-instruct-fp16.gguf"
+        },
+        "ctx": 1024,
+        "threads": 1,
+        "parallel": 1
+      },
+      "metrics": {
+        "file_bytes": 1266425696,
+        "rss_idle_mb": 597.9,
+        "rss_peak_mb": 1046.6,
+        "load_seconds": 18.719,
+        "ttft_ms_p50": 2411.83,
+        "ttft_ms_p95": 2701.2,
+        "tpot_ms_p50": 187.73,
+        "tpot_ms_p95": 596.13,
+        "output_tokens_per_second": 3.26,
+        "prompt_tokens_per_second": 23.5,
+        "measured_requests": 6,
+        "quality_correct": 20,
+        "quality_total": 24,
+        "quality_accuracy": 0.8333,
+        "perplexity": 12.3058,
+        "perplexity_stderr": 1.4784
+      },
+      "evidence": {
+        "timing": {
+          "requests": 6,
+          "successes": 6,
+          "errors": 0,
+          "ttft_ms_p50": 2411.83,
+          "ttft_ms_p95": 2701.2,
+          "ttft_ms_mean": 2323.42,
+          "tpot_ms_p50": 187.73,
+          "tpot_ms_p95": 596.13,
+          "tokens": 124,
+          "output_tokens_per_second": 3.26,
+          "cache_reused_tokens_mean": 0,
+          "error_messages": []
+        },
+        "quality_answers": [
+          {
+            "id": "q01",
+            "expected": "4",
+            "completion": "4",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q02",
+            "expected": "144",
+            "completion": "144",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q03",
+            "expected": "63",
+            "completion": "63",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q04",
+            "expected": "9",
+            "completion": "9.1",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q05",
+            "expected": "paris",
+            "completion": "Paris",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q06",
+            "expected": "tokyo",
+            "completion": "Tokyo",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q07",
+            "expected": "mercury",
+            "completion": "Mercury",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q08",
+            "expected": "7",
+            "completion": "7",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q09",
+            "expected": "6",
+            "completion": "6",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q10",
+            "expected": "h2o",
+            "completion": "H2O",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q11",
+            "expected": "pacific",
+            "completion": "Pacific Ocean",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q12",
+            "expected": "1945",
+            "completion": "1945",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q13",
+            "expected": "hypertext transfer protocol",
+            "completion": "HTTP stands for Hypertext Transfer Protocol.",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q14",
+            "expected": "central processing unit",
+            "completion": "CPU stands for \"Central Processing Unit\".",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q15",
+            "expected": "contract",
+            "completion": "contract",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q16",
+            "expected": "yes",
+            "completion": "Yes.",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q17",
+            "expected": "no",
+            "completion": "Yes.",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q18",
+            "expected": "105",
+            "completion": "15",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q19",
+            "expected": "3, 7, 9",
+            "completion": "3, 7, 9",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q20",
+            "expected": "180",
+            "completion": "180",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q21",
+            "expected": "32",
+            "completion": "16",
+            "correct": false,
+            "error": null
+          },
+          {
+            "id": "q22",
+            "expected": "austen",
+            "completion": "Jane Austen",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q23",
+            "expected": "100",
+            "completion": "100 Celsius",
+            "correct": true,
+            "error": null
+          },
+          {
+            "id": "q24",
+            "expected": "stack",
+            "completion": "Queue",
+            "correct": false,
+            "error": null
+          }
+        ],
+        "perplexity": {
+          "ok": true,
+          "ppl": 12.3058,
+          "ppl_stderr": 1.4784,
+          "chunks": 3,
+          "seconds": null,
+          "error": null
+        }
+      }
+    }
+  ],
+  "findings": [
+    "Smallest file: Q4_K_M at 491 MB.",
+    "Fastest decode: Q4_K_M at 6.0 output tokens/s.",
+    "Lowest perplexity: F16 at 12.3058.",
+    "Q4_K_M perplexity is +0.208 against F16 (12.514 versus 12.3058)."
+  ],
+  "notes": "Every number in the metrics is measured on this machine. Perplexity is computed by llama-perplexity on the fixed corpus at context 512; the accuracy set is decoded greedily with the same seed for every variant. File sizes are the GGUF files on disk."
+}

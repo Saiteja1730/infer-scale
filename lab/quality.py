@@ -13,12 +13,23 @@ from __future__ import annotations
 
 import re
 import subprocess
+import tempfile
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Any
 
 from lab.client import StreamResult, stream_chat
 from lab.config import llama_binary, llama_env
-from lab.prompts import QualityPrompt, corpus_path, quality_prompts
+from lab.prompts import QualityPrompt, corpus_path, corpus_slice, quality_prompts
+
+def _corpus_file(chars: int | None) -> Path:
+    """Write the exact corpus slice used for perplexity, so it can be re-checked."""
+    if chars is None:
+        return corpus_path()
+    path = Path(tempfile.gettempdir()) / f"inferscale-ppl-{chars}.txt"
+    path.write_text(corpus_slice(chars), encoding="utf-8")
+    return path
+
 
 _PPL_RE = re.compile(r"Final estimate:\s*PPL\s*=\s*([0-9.]+)\s*\+/-\s*([0-9.]+)")
 
@@ -43,14 +54,21 @@ class PerplexityResult:
         }
 
 
-def perplexity(model_path: str, *, ctx: int = 512, threads: int = 1, timeout: float = 1800.0) -> PerplexityResult:
+def perplexity(
+    model_path: str,
+    *,
+    ctx: int = 512,
+    threads: int = 1,
+    corpus_chars: int | None = None,
+    timeout: float = 300.0,
+) -> PerplexityResult:
     """Run llama-perplexity on the fixed corpus and parse its final estimate."""
     argv = [
         str(llama_binary("llama-perplexity")),
         "-m",
         model_path,
         "-f",
-        str(corpus_path()),
+        str(_corpus_file(corpus_chars)),
         "-c",
         str(ctx),
         "-t",
@@ -100,10 +118,13 @@ def run_quality_set(
     prompts: list[QualityPrompt] | None = None,
     *,
     max_tokens: int = 24,
+    limit: int | None = None,
     timeout: float = 300.0,
 ) -> dict[str, Any]:
     """Send every quality prompt once, greedily, and count the correct answers."""
     items = prompts or quality_prompts()
+    if limit:
+        items = items[:limit]
     correct = 0
     rows: list[dict[str, Any]] = []
     for item in items:

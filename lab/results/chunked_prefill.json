@@ -1,0 +1,252 @@
+{
+  "experiment": "chunked_prefill",
+  "title": "Prefill chunk size",
+  "question": "Does a smaller prefill chunk change time to first token, and does it let short requests through sooner?",
+  "backend": "llama.cpp llama-server (CPU, no GPU)",
+  "status": "completed",
+  "started_at": "2026-12-19T21:54:00.920824+00:00",
+  "finished_at": "2026-12-19T21:54:40.453394+00:00",
+  "config": {
+    "repeats": 2,
+    "max_tokens": 64,
+    "ctx": 8192,
+    "threads": 1,
+    "temperature": 0.0,
+    "seed": 0,
+    "max_prompts": 8,
+    "quality_max_tokens": 8,
+    "quality_limit": 12,
+    "ppl_chars": 4000,
+    "ctx_per_slot": 2048,
+    "parallel": 4,
+    "batch": 2048,
+    "ubatch": [
+      512,
+      128
+    ],
+    "long_prompt_chars": 5200
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+    "logical_cores": 1,
+    "memory_total_mb": 1993,
+    "gpu": null,
+    "os": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12",
+    "llamacpp": {
+      "ok": true,
+      "banner": "version: 1.2.0-dev (build 13525, commit a902b6a89)\nbuilt with GNU 11.4.0 for Linux x86_64"
+    }
+  },
+  "trials": [
+    {
+      "name": "micro-batch 512",
+      "variant": "ubatch=512",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "chunk-ub512",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 8192,
+        "threads": 1,
+        "parallel": 4,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": 2048,
+        "ubatch": 512,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "ubatch": 512,
+        "long_prompt_tokens": 1353,
+        "long_prompt_ttft_ms": 14892.7,
+        "long_prompt_prefill_tokens_per_second": 90.9,
+        "mixed_wall_ms": 2275.9,
+        "short_ttft_ms_p50": 575.7,
+        "short_ttft_ms_p95": 575.9,
+        "long_ttft_ms_in_mix": 597.4
+      },
+      "evidence": {
+        "solo": {
+          "ok": true,
+          "status_code": 200,
+          "ttft_ms": 14892.7,
+          "tpot_ms": 65.32,
+          "total_ms": 16133.3,
+          "tokens": 19,
+          "prompt_tokens": 1353,
+          "completion_tokens": 20,
+          "cache_n": 0,
+          "prompt_ms": 14888.059,
+          "predicted_ms": 1240.466,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "error": null
+        },
+        "mixed": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 597.4,
+            "tpot_ms": 89.57,
+            "total_ms": 2274.6,
+            "tokens": 19,
+            "prompt_tokens": 1353,
+            "completion_tokens": 20,
+            "cache_n": 1352,
+            "prompt_ms": 558.693,
+            "predicted_ms": 1676.731,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 575.4,
+            "tpot_ms": 100.73,
+            "total_ms": 877.2,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 24,
+            "prompt_ms": 556.565,
+            "predicted_ms": 301.727,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 576.0,
+            "tpot_ms": 92.87,
+            "total_ms": 2057.7,
+            "tokens": 16,
+            "prompt_tokens": 43,
+            "completion_tokens": 17,
+            "cache_n": 24,
+            "prompt_ms": 557.502,
+            "predicted_ms": 1481.544,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "micro-batch 128",
+      "variant": "ubatch=128",
+      "status": "measured",
+      "status_reason": null,
+      "config": {
+        "label": "chunk-ub128",
+        "model_path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "ctx": 8192,
+        "threads": 1,
+        "parallel": 4,
+        "cache_type_k": null,
+        "cache_type_v": null,
+        "flash_attn": null,
+        "batch": 2048,
+        "ubatch": 128,
+        "draft_model": null,
+        "draft_max": null,
+        "spec_type": null,
+        "context_shift": null,
+        "cache_reuse": null,
+        "extra": []
+      },
+      "metrics": {
+        "ubatch": 128,
+        "long_prompt_tokens": 1353,
+        "long_prompt_ttft_ms": 15158.9,
+        "long_prompt_prefill_tokens_per_second": 89.3,
+        "mixed_wall_ms": 2101.6,
+        "short_ttft_ms_p50": 562.4,
+        "short_ttft_ms_p95": 562.6,
+        "long_ttft_ms_in_mix": 565.2
+      },
+      "evidence": {
+        "solo": {
+          "ok": true,
+          "status_code": 200,
+          "ttft_ms": 15158.9,
+          "tpot_ms": 60.08,
+          "total_ms": 16298.7,
+          "tokens": 19,
+          "prompt_tokens": 1353,
+          "completion_tokens": 20,
+          "cache_n": 0,
+          "prompt_ms": 15153.927,
+          "predicted_ms": 1139.549,
+          "draft_n": null,
+          "draft_n_accepted": null,
+          "error": null
+        },
+        "mixed": [
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 565.2,
+            "tpot_ms": 81.98,
+            "total_ms": 2100.3,
+            "tokens": 19,
+            "prompt_tokens": 1353,
+            "completion_tokens": 20,
+            "cache_n": 1352,
+            "prompt_ms": 546.107,
+            "predicted_ms": 1534.708,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 562.1,
+            "tpot_ms": 98.14,
+            "total_ms": 854.5,
+            "tokens": 3,
+            "prompt_tokens": 45,
+            "completion_tokens": 4,
+            "cache_n": 24,
+            "prompt_ms": 543.838,
+            "predicted_ms": 291.617,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          },
+          {
+            "ok": true,
+            "status_code": 200,
+            "ttft_ms": 562.6,
+            "tpot_ms": 85.1,
+            "total_ms": 1919.7,
+            "tokens": 16,
+            "prompt_tokens": 43,
+            "completion_tokens": 17,
+            "cache_n": 24,
+            "prompt_ms": 544.918,
+            "predicted_ms": 1356.373,
+            "draft_n": null,
+            "draft_n_accepted": null,
+            "error": null
+          }
+        ]
+      }
+    }
+  ],
+  "findings": [
+    "A 1353-token prompt prefills in 14892.7 ms with 512-token micro-batches and 15158.9 ms with 128-token micro-batches.",
+    "While that prompt is being processed, the p95 time to first token of a short request alongside it is 575.9 ms with 512-token micro-batches and 562.6 ms with 128-token micro-batches."
+  ],
+  "notes": "llama.cpp processes a prompt in micro-batches of n_ubatch; there is no separate chunked-prefill scheduler to switch on. This experiment changes the chunk size and measures the consequence. A smaller chunk lets decode steps of other slots interleave sooner, at the cost of more prefill passes."
+}
