@@ -342,6 +342,15 @@ def score_config(
         },
         "failures": failures,
         "answers": answers,
+        "timings": {
+            row["item_id"]: {
+                "ttft_ms": row.get("ttft_ms"),
+                "latency_ms": row.get("latency_ms"),
+                "completion_tokens": row.get("completion_tokens"),
+                "tokens_per_second": row.get("tokens_per_second"),
+            }
+            for row in payload["items"]
+        },
         "scores": [score.to_dict() for score in scores],
     }
 
@@ -480,6 +489,16 @@ def build_run_payload(
                     "prompt": item["prompt"],
                     "expected": item.get("expected"),
                     "answer": entry.get("answers", {}).get(score["item_id"]) or None,
+                    "ttft_ms": entry.get("timings", {}).get(score["item_id"], {}).get("ttft_ms"),
+                    "latency_ms": entry.get("timings", {})
+                    .get(score["item_id"], {})
+                    .get("latency_ms"),
+                    "completion_tokens": entry.get("timings", {})
+                    .get(score["item_id"], {})
+                    .get("completion_tokens"),
+                    "tokens_per_second": entry.get("timings", {})
+                    .get(score["item_id"], {})
+                    .get("tokens_per_second"),
                     "correct": score["correct"],
                     "score": score["score"],
                     "exact_match": score["exact_match"],
