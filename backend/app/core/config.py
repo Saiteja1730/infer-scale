@@ -225,6 +225,26 @@ class Settings(BaseSettings):
             return [item.strip() for item in text.split(",") if item.strip()]
         return value
 
+    @field_validator(
+        "llamacpp_cache_prompt",
+        "vllm_api_key",
+        "metrics_token",
+        "qdrant_api_key",
+        "bootstrap_admin_email",
+        mode="before",
+    )
+    @classmethod
+    def _blank_means_unset(cls, value: object) -> object:
+        """Treat an empty env value as "not set".
+
+        `.env.example` ships keys with no value so a reader can see the name;
+        without this, `LLAMACPP_CACHE_PROMPT=` would fail validation as an
+        unparseable boolean instead of meaning "leave the server default alone".
+        """
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
     @field_validator("log_level")
     @classmethod
     def _upper_level(cls, value: str) -> str:
