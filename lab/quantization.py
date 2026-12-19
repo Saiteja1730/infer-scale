@@ -238,8 +238,11 @@ def run(config: ExperimentConfig | None = None) -> dict[str, Any]:
         "findings": _findings(trials),
         "notes": (
             "Every number in the metrics is measured on this machine. Perplexity is computed by "
-            "llama-perplexity on the fixed corpus at context 512; the accuracy set is decoded greedily "
-            "with the same seed for every variant. File sizes are the GGUF files on disk."
+            "llama-perplexity over a fixed 4000-character slice of the corpus at context 256 (the tool "
+            "needs at least two context windows of text); the accuracy set is 24 prompts decoded greedily "
+            "with the same seed for every variant. File sizes are the GGUF files on disk, resident memory "
+            "is the peak sampled from the server process, and a run that could not load is recorded with "
+            "its reason instead of a number."
         ),
     }
 
