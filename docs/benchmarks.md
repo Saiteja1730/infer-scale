@@ -14,7 +14,7 @@ run records why.
 | End-to-end latency | Client wall clock from send to the stream closing |
 | P50 / P95 / P99 | Linear-interpolated percentiles over the completed requests of that level |
 | Requests per second | Successful requests ÷ the level's wall-clock duration |
-| Generated tokens per second | Output tokens of completed requests ÷ the same duration |
+| Output tokens per second | Output tokens of completed requests ÷ the same duration. On a cache hit these are **replayed** tokens, not freshly generated ones, so the cache-on figure is a delivery rate, not a decode rate |
 | Active vs submitted concurrency | Submitted is what the harness opened; active is the gateway's own `active_count`, sampled from `/api/v1/scheduler` once a second |
 | Queue wait | The `scheduled` event's `queue_wait_ms`, which the scheduler measures as wall clock |
 | Cache hit rate | Cache outcome on each response (`meta.cache`), split into hits, misses, guard bypasses and "cache disabled" |
