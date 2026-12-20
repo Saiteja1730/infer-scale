@@ -4,6 +4,17 @@
 # sentence-transformers is deliberately not installed here. It pulls torch, which costs
 # several hundred MB of image and a few hundred MB of resident memory, and the semantic
 # cache has a documented hashing embedder for exactly this case (EMBEDDING_BACKEND=hashing).
+# The dashboard is built here rather than committed as an artifact: the bundle is a
+# build output, and building it from the same commit the API was built from keeps the
+# two in step.
+FROM node:20-alpine AS web
+
+WORKDIR /web
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
 FROM python:3.11-slim AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -25,7 +36,7 @@ RUN grep -v -E '^(sentence-transformers|qdrant-client)' requirements.txt > requi
 COPY backend/alembic.ini ./
 COPY backend/migrations ./migrations
 COPY backend/app ./app
-COPY frontend/dist ./static
+COPY --from=web /web/dist ./static
 
 ENV STATIC_DIR=/app/static
 EXPOSE 8000
