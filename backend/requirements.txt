@@ -20,3 +20,8 @@ httpx>=0.27,<1.0
 #   pip install --index-url https://download.pytorch.org/whl/cpu torch
 qdrant-client>=1.12,<1.13
 sentence-transformers>=3.0,<7.0
+
+# The router's trained artifacts are joblib pickles. It is a small pure-Python
+# dependency, and without it both predictors load as unready and the router falls
+# back to its heuristic even though the artifacts shipped with the repo.
+joblib>=1.4,<2.0

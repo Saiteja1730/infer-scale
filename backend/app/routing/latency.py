@@ -208,7 +208,12 @@ class LatencyPredictor:
         self.metrics: dict[str, Any] = {}
 
     def load(self) -> None:
-        import joblib  # noqa: PLC0415
+        try:
+            import joblib  # noqa: PLC0415 - optional dependency
+        except ImportError as exc:  # pragma: no cover - only without joblib installed
+            self.load_error = f"joblib is not installed: {exc}"
+            log.warning("latency_artifact_load_failed", extra={"error": self.load_error})
+            return
 
         path = self.artifact_dir / "latency_predictor.joblib"
         metrics_path = self.artifact_dir / "latency_metrics.json"
