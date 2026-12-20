@@ -506,7 +506,12 @@ async def build_cache_layer(
         store = build_vector_store(
             backend=settings.cache_vector_backend,
             url=settings.qdrant_url,
-            api_key=settings.qdrant_api_key,
+            # SecretStr is not a header value: unwrap it before the client sees it.
+            api_key=(
+                settings.qdrant_api_key.get_secret_value()
+                if settings.qdrant_api_key is not None
+                else None
+            ),
             collection=settings.qdrant_collection,
             dim=embedder.dim,
             timeout_seconds=settings.qdrant_timeout_seconds,

@@ -115,12 +115,14 @@ class ComplexityClassifier:
 
     # --- loading -------------------------------------------------------
     def load(self) -> None:
-        import joblib  # noqa: PLC0415 - optional at import time
-
         path = self.artifact_dir / "complexity_classifier.joblib"
         tabular_path = self.artifact_dir / "complexity_classifier_tabular.joblib"
         metrics_path = self.artifact_dir / "complexity_metrics.json"
         try:
+            # joblib is optional: without it the classifier reports itself unready and the
+            # router falls back to its heuristic, which must not stop the gateway booting.
+            import joblib  # noqa: PLC0415 - optional dependency
+
             if path.exists():
                 self._artifact = joblib.load(path)
             if tabular_path.exists():
