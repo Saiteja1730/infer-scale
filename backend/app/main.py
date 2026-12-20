@@ -7,6 +7,7 @@ the metrics the dashboard reads.
 
 from __future__ import annotations
 
+import os
 import time
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -323,6 +324,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
+
+    # The dashboard is a static bundle. Serving it from the gateway means a
+    # deployment is one process and one URL instead of two containers and a
+    # proxy hop; unset STATIC_DIR leaves the API-only behaviour untouched.
+    static_dir = os.environ.get("STATIC_DIR", "").strip()
+    if static_dir and Path(static_dir).is_dir():
+        from fastapi.responses import FileResponse
+        from fastapi.staticfiles import StaticFiles
+
+        assets = Path(static_dir) / "assets"
+        if assets.is_dir():
+            app.mount("/assets", StaticFiles(directory=assets), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        async def spa(path: str) -> FileResponse:
+            """Serve a real file when it exists, otherwise the SPA entry point."""
+            candidate = Path(static_dir) / path
+            if path and candidate.is_file() and candidate.resolve().is_relative_to(Path(static_dir).resolve()):
+                return FileResponse(candidate)
+            return FileResponse(Path(static_dir) / "index.html")
+
 
     @app.get("/", tags=["meta"], summary="Service banner")
     async def root() -> dict:
