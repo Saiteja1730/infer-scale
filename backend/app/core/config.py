@@ -223,7 +223,9 @@ class Settings(BaseSettings):
     default_temperature: float = 0.7
     default_top_p: float = 0.95
 
-    @field_validator("cors_origins", "provider_chain", "ollama_models", "vllm_models", mode="before")
+    @field_validator(
+        "cors_origins", "provider_chain", "ollama_models", "vllm_models", "groq_models", mode="before"
+    )
     @classmethod
     def _split_csv(cls, value: object) -> object:
         """Allow `A,B` in .env as well as a JSON array."""
