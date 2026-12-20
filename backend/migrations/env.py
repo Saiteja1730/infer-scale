@@ -7,6 +7,7 @@ The app runs on an async driver; migrations run on the matching sync driver so
 from __future__ import annotations
 
 import os
+import re
 from logging.config import fileConfig
 
 from alembic import context
@@ -24,12 +25,21 @@ target_metadata = Base.metadata
 
 
 def _sync_url() -> str:
+    """The async URL the app uses, rewritten for the driver alembic runs on.
+
+    psycopg2 does not understand asyncpg's ``ssl=`` connect argument, and a hosted
+    Postgres usually ships a URL with it, so the driver swap rewrites the one option
+    that differs instead of failing on an invalid dsn.
+    """
     url = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
-    return (
+    sync = (
         url.replace("+aiosqlite", "")
         .replace("+asyncpg", "+psycopg2")
         .replace("postgresql+psycopg://", "postgresql+psycopg2://")
     )
+    if "postgresql" in sync:
+        sync = re.sub(r"([?&])ssl=", r"\1sslmode=", sync)
+    return sync
 
 
 def run_migrations_offline() -> None:
