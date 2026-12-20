@@ -39,6 +39,7 @@ from app.observability.metrics import MetricsStore
 from app.observability.tracing import trace_store
 from app.providers.base import ChatProvider, ProviderModel
 from app.providers.llamacpp import LlamaCppInProcessProvider, LlamaCppServerProvider
+from app.providers.groq import GroqProvider
 from app.providers.ollama import OllamaProvider
 from app.providers.registry import ProviderRegistry
 from app.providers.simulation import SimulationProvider
@@ -83,6 +84,16 @@ def build_providers(settings: Settings) -> list[ChatProvider]:
             timeout_seconds=settings.provider_timeout_seconds,
         )
     ]
+    if settings.groq_api_key.strip():
+        providers.append(
+            GroqProvider(
+                settings.groq_api_key,
+                base_url=settings.groq_base_url,
+                models=settings.groq_models,
+                reasoning_effort=settings.groq_reasoning_effort,
+                timeout_seconds=settings.provider_timeout_seconds,
+            )
+        )
     if settings.llamacpp_mode == "inprocess":
         providers.append(
             LlamaCppInProcessProvider(

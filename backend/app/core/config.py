@@ -79,6 +79,15 @@ class Settings(BaseSettings):
     provider_health_cache_seconds: float = 10.0
     provider_timeout_seconds: float = 120.0
 
+    # Hosted inference. Registered only when a key is present, so a machine with
+    # no key runs exactly the providers it ran before.
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    groq_models: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["openai/gpt-oss-20b"]
+    )
+    # gpt-oss spends max_tokens on hidden reasoning first; low keeps answers visible.
+    groq_reasoning_effort: str = "low"
     ollama_base_url: str = "http://localhost:11434"
     ollama_models: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["qwen2.5:0.5b", "llama3.2:1b", "qwen2.5:3b"]
