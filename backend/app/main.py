@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
 from sqlalchemy import select
@@ -325,8 +325,29 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(api_router, prefix=settings.api_v1_prefix)
 
-    @app.get("/", tags=["meta"], summary="Service banner")
-    async def root() -> dict:
+    # Where the built dashboard lives, if this deployment ships one. Read once, here,
+    # because both the root route and the catch-all at the bottom of this function need it.
+    static_dir = os.environ.get("STATIC_DIR", "").strip()
+    serve_dashboard = bool(static_dir) and Path(static_dir).is_dir()
+
+    @app.get("/", tags=["meta"], summary="Service banner, or the dashboard when one is served")
+    async def root():
+        """The dashboard is the front door; without one, say what this service is."""
+        if serve_dashboard:
+            from fastapi.responses import FileResponse
+
+            return FileResponse(Path(static_dir) / "index.html")
+        return {
+            "service": settings.app_name,
+            "version": settings.app_version,
+            "phase": 3,
+            "environment": settings.environment,
+            "docs": "/docs",
+            "health": "/health",
+        }
+
+    @app.get("/info", tags=["meta"], summary="Service banner")
+    async def info() -> dict:
         return {
             "service": settings.app_name,
             "version": settings.app_version,
@@ -430,8 +451,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # container and one URL instead of two containers and a proxy hop. It is registered
     # last on purpose: the catch-all route would otherwise shadow /health, /ready and
     # /metrics, which are defined above. Unset STATIC_DIR keeps the API-only behaviour.
-    static_dir = os.environ.get("STATIC_DIR", "").strip()
-    if static_dir and Path(static_dir).is_dir():
+    if serve_dashboard:
         from fastapi.responses import FileResponse
         from fastapi.staticfiles import StaticFiles
 
@@ -439,12 +459,20 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if assets.is_dir():
             app.mount("/assets", StaticFiles(directory=assets), name="assets")
 
+        reserved = ("api/", "docs", "redoc", "openapi.json", "health", "ready", "metrics", "info")
+
         @app.get("/{path:path}", include_in_schema=False)
-        async def spa(path: str) -> FileResponse:
-            """Serve a real file when it exists, otherwise the SPA entry point."""
-            candidate = Path(static_dir) / path
+        async def spa(path: str):
+            """Serve a real file when it exists, otherwise the SPA entry point.
+
+            A path under the API is a 404, not the dashboard: an unknown endpoint must not
+            answer 200 with HTML, or a typo looks like a success to an API client.
+            """
+            if path.startswith(reserved) or path in {item.rstrip("/") for item in reserved}:
+                raise HTTPException(status_code=404, detail="Not Found")
             root = Path(static_dir).resolve()
-            if path and candidate.is_file() and candidate.resolve().is_relative_to(root):
+            candidate = (root / path).resolve()
+            if path and candidate.is_file() and candidate.is_relative_to(root):
                 return FileResponse(candidate)
             return FileResponse(root / "index.html")
 
